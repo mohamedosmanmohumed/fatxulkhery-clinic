@@ -1,0 +1,340 @@
+{% extends 'base.html' %}
+
+{% block title %}Register User - Developer Dashboard{% endblock %}
+
+{% block page_header %}Register New User{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="glass rounded-2xl p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-2">
+                    Register New User
+                </h2>
+                <p class="text-slate-600 dark:text-slate-400">
+                    Create a new user account for the clinic system
+                </p>
+            </div>
+            <a href="{% url 'demo:user_list' %}" class="flex items-center gap-2 px-4 py-2 rounded-lg glass hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                <span class="material-symbols-outlined">arrow_back</span>
+                <span class="font-medium">Back to Users</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Registration Form -->
+    <div class="glass rounded-2xl p-6">
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            <!-- Personal Information -->
+            <div class="space-y-4">
+                <h3 class="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">person</span>
+                    Personal Information
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Username -->
+                    <div>
+                        <label for="{{ form.username.id_for_label }}" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-widerst mb-2">
+                            Username <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.username }}
+                        {% if form.username.errors %}
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.username.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Email -->
+                    <div>
+                        <label for="{{ form.email.id_for_label }}" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-widerst mb-2">
+                            Email <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.email.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- First Name -->
+                    <div>
+                        <label for="{{ form.first_name.id_for_label }}" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-widerst mb-2">
+                            First Name
+                        </label>
+                        {{ form.first_name }}
+                        {% if form.first_name.errors %}
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.first_name.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Last Name -->
+                    <div>
+                        <label for="{{ form.last_name.id_for_label }}" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-widerst mb-2">
+                            Last Name
+                        </label>
+                        {{ form.last_name }}
+                        {% if form.last_name.errors %}
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.last_name.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Phone -->
+                    <div>
+                        <label for="{{ form.phone.id_for_label }}" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-widerst mb-2">
+                            Phone Number
+                        </label>
+                        {{ form.phone }}
+                        {% if form.phone.errors %}
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.phone.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Role -->
+                    <div>
+                        <label for="{{ form.role.id_for_label }}" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-widerst mb-2">
+                            User Role <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.role }}
+                        {% if form.role.errors %}
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.role.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Doctor Assignment (for receptionists in decentralized policy) -->
+                    <div id="doctor-assignment-field" class="hidden">
+                        <label for="{{ form.assigned_doctor.id_for_label }}" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-widerst mb-2">
+                            Assigned Doctor <span id="doctor-assignment-required" class="text-red-500 hidden">*</span>
+                        </label>
+                        {{ form.assigned_doctor }}
+                        {% if form.assigned_doctor.errors %}
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.assigned_doctor.errors.0 }}</p>
+                        {% endif %}
+                        {% if clinic_policy and clinic_policy.reception_policy == 'decentralized' %}
+                            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                                <span class="material-symbols-outlined text-sm align-middle">info</span>
+                                Required for receptionists in decentralized policy
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Password Information -->
+            <div class="space-y-4 border-t border-slate-200/50 dark:border-slate-700/50 pt-6">
+                <h3 class="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">lock</span>
+                    Password Information
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Password -->
+                    <div>
+                        <label for="{{ form.password1.id_for_label }}" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-widerst mb-2">
+                            Password <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.password1 }}
+                        {% if form.password1.errors %}
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.password1.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div>
+                        <label for="{{ form.password2.id_for_label }}" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-widerst mb-2">
+                            Confirm Password <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.password2 }}
+                        {% if form.password2.errors %}
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.password2.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Password Requirements -->
+                <div class="glass rounded-xl p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
+                    <div class="flex items-start gap-3">
+                        <span class="material-symbols-outlined text-blue-600 dark:text-blue-400 text-lg mt-0.5">info</span>
+                        <div class="text-sm text-blue-800 dark:text-blue-200">
+                            <p class="font-semibold mb-1">Password Requirements:</p>
+                            <ul class="list-disc list-inside space-y-1">
+                                <li>At least 8 characters long</li>
+                                <li>Cannot be too common</li>
+                                <li>Cannot be entirely numeric</li>
+                                <li>Cannot be similar to your personal information</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Role Information -->
+            <div class="space-y-4 border-t border-slate-200/50 dark:border-slate-700/50 pt-6">
+                <h3 class="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">assignment_ind</span>
+                    Role Information
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Developer -->
+                    <div class="glass rounded-xl p-4 border border-slate-200/50 dark:border-slate-700/50">
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="material-symbols-outlined text-purple-600 dark:text-purple-400 text-xl">code</span>
+                            <h4 class="font-semibold text-slate-900 dark:text-white">Developer</h4>
+                        </div>
+                        <p class="text-sm text-slate-600 dark:text-slate-400">Full system access and configuration</p>
+                    </div>
+
+                    <!-- Admin -->
+                    <div class="glass rounded-xl p-4 border border-slate-200/50 dark:border-slate-700/50">
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="material-symbols-outlined text-blue-600 dark:text-blue-400 text-xl">admin_panel_settings</span>
+                            <h4 class="font-semibold text-slate-900 dark:text-white">Admin</h4>
+                        </div>
+                        <p class="text-sm text-slate-600 dark:text-slate-400">Administrative access and reports</p>
+                    </div>
+
+                    <!-- Doctor -->
+                    <div class="glass rounded-xl p-4 border border-slate-200/50 dark:border-slate-700/50">
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-xl">medical_information</span>
+                            <h4 class="font-semibold text-slate-900 dark:text-white">Doctor</h4>
+                        </div>
+                        <p class="text-sm text-slate-600 dark:text-slate-400">Patient care and medical records</p>
+                    </div>
+
+                    <!-- Reception -->
+                    <div class="glass rounded-xl p-4 border border-slate-200/50 dark:border-slate-700/50">
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="material-symbols-outlined text-amber-600 dark:text-amber-400 text-xl">support_agent</span>
+                            <h4 class="font-semibold text-slate-900 dark:text-white">Reception</h4>
+                        </div>
+                        <p class="text-sm text-slate-600 dark:text-slate-400">Front desk and appointments</p>
+                    </div>
+
+                    <!-- Lab -->
+                    <div class="glass rounded-xl p-4 border border-slate-200/50 dark:border-slate-700/50">
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="material-symbols-outlined text-indigo-600 dark:text-indigo-400 text-xl">science</span>
+                            <h4 class="font-semibold text-slate-900 dark:text-white">Lab Technician</h4>
+                        </div>
+                        <p class="text-sm text-slate-600 dark:text-slate-400">Lab tests and results</p>
+                    </div>
+
+                    <!-- Cashier -->
+                    <div class="glass rounded-xl p-4 border border-slate-200/50 dark:border-slate-700/50">
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="material-symbols-outlined text-green-600 dark:text-green-400 text-xl">payments</span>
+                            <h4 class="font-semibold text-slate-900 dark:text-white">Cashier</h4>
+                        </div>
+                        <p class="text-sm text-slate-600 dark:text-slate-400">Payments and billing</p>
+                    </div>
+
+                    <!-- Accountant -->
+                    <div class="glass rounded-xl p-4 border border-slate-200/50 dark:border-slate-700/50">
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="material-symbols-outlined text-orange-600 dark:text-orange-400 text-xl">account_balance</span>
+                            <h4 class="font-semibold text-slate-900 dark:text-white">Accountant</h4>
+                        </div>
+                        <p class="text-sm text-slate-600 dark:text-slate-400">Financial management</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="flex items-center gap-4 pt-4">
+                <button type="submit" class="btn-hover flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-primary to-indigo-600 text-white font-semibold rounded-xl hover:from-primary/90 hover:to-indigo-600/90 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all duration-200">
+                    <span class="material-symbols-outlined">person_add</span>
+                    <span>Register User</span>
+                </button>
+                
+                <a href="{% url 'demo:user_list' %}" class="flex items-center gap-2 px-6 py-3 rounded-xl glass hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-700 dark:text-slate-300 font-medium">
+                    <span class="material-symbols-outlined">cancel</span>
+                    <span>Cancel</span>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Show/hide doctor assignment field based on role selection
+    const roleSelect = document.getElementById('{{ form.role.id_for_label }}');
+    const doctorAssignmentField = document.getElementById('doctor-assignment-field');
+    const doctorAssignmentRequired = document.getElementById('doctor-assignment-required');
+    const clinicPolicy = "{% if clinic_policy %}{{ clinic_policy.reception_policy|escapejs }}{% endif %}";
+    
+    function updateDoctorAssignmentField() {
+        const selectedRole = roleSelect.value;
+        
+        // Show doctor assignment field for receptionists in decentralized policy
+        if (selectedRole === 'reception' && clinicPolicy === 'decentralized') {
+            doctorAssignmentField.classList.remove('hidden');
+            doctorAssignmentRequired.classList.remove('hidden');
+            // Make the field required
+            document.getElementById('{{ form.assigned_doctor.id_for_label }}').setAttribute('required', 'required');
+        } else {
+            doctorAssignmentField.classList.add('hidden');
+            doctorAssignmentRequired.classList.add('hidden');
+            // Remove required attribute
+            document.getElementById('{{ form.assigned_doctor.id_for_label }}').removeAttribute('required');
+        }
+    }
+    
+    roleSelect.addEventListener('change', function() {
+        const selectedRole = this.value;
+        
+        // Update doctor assignment field
+        updateDoctorAssignmentField();
+        
+        // Remove any existing doctor notice
+        const existingNotice = document.getElementById('doctor-notice');
+        if (existingNotice) {
+            existingNotice.remove();
+        }
+        
+        // Show notice for doctor role
+        if (selectedRole === 'doctor') {
+            const notice = document.createElement('div');
+            notice.id = 'doctor-notice';
+            notice.className = 'glass rounded-xl p-4 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 mb-4';
+            notice.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-lg mt-0.5">medical_information</span>
+                    <div class="text-sm text-emerald-800 dark:text-emerald-200">
+                        <p class="font-semibold mb-1">Doctor Profile</p>
+                        <p>After registration, you can configure the doctor's specialization, license, and availability from the user management page.</p>
+                    </div>
+                </div>
+            `;
+            
+            const form = document.querySelector('form');
+            form.insertBefore(notice, form.firstChild);
+        }
+        
+        // Show notice for receptionist role in decentralized policy
+        if (selectedRole === 'reception' && clinicPolicy === 'decentralized') {
+            const notice = document.createElement('div');
+            notice.id = 'reception-notice';
+            notice.className = 'glass rounded-xl p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 mb-4';
+            notice.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <span class="material-symbols-outlined text-amber-600 dark:text-amber-400 text-lg mt-0.5">support_agent</span>
+                    <div class="text-sm text-amber-800 dark:text-amber-200">
+                        <p class="font-semibold mb-1">Receptionist Assignment Required</p>
+                        <p>In decentralized policy, each receptionist must be assigned to a specific doctor. They will only be able to register patients for their assigned doctor.</p>
+                    </div>
+                </div>
+            `;
+            
+            const form = document.querySelector('form');
+            form.insertBefore(notice, form.firstChild);
+        }
+    });
+    
+    // Initialize on page load
+    updateDoctorAssignmentField();
+</script>
+{% endblock %}

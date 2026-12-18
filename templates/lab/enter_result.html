@@ -1,0 +1,307 @@
+{% extends 'base.html' %}
+
+{% block title %}Enter Results - {{ lab_request.patient.fullname }} | {{ clinic.name }}{% endblock %}
+
+{% block page_header %}{% if lab_request.results_summary %}Edit Laboratory Test Results{% else %}Enter Laboratory Test Results{% endif %}{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-6">
+
+    <!-- Navigation -->
+    <div class="flex items-center justify-between">
+        <a href="{% url 'demo:lab_dashboard' %}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-slate-700 dark:text-slate-300 glass hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition-all">
+            <span class="material-symbols-outlined text-base">arrow_back</span>
+            Back to Dashboard
+        </a>
+        
+        <!-- Barcode Search -->
+        <form method="get" action="{% url 'demo:search_by_barcode' %}" class="flex items-center gap-2">
+            <div class="relative">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">qr_code_scanner</span>
+                <input type="text" name="barcode" placeholder="Search by specimen barcode..." 
+                       class="w-64 pl-10 pr-4 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-800/50 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <button type="submit" class="px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700 transition-colors">
+                Search
+            </button>
+        </form>
+        
+        {% if lab_request.results_summary %}
+            <a href="{% url 'demo:print_lab_report' request_id=lab_request.id %}" target="_blank"
+               class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors shadow-md shadow-emerald-500/20">
+                <span class="material-symbols-outlined text-base">print</span>
+                Print Report
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- Patient / Request Header (read-only) -->
+    <div class="glass rounded-2xl border border-slate-200/50 dark:border-slate-700/50 overflow-hidden">
+        <div class="px-6 py-4 bg-indigo-600/10 dark:bg-indigo-950/30 border-b border-indigo-300/30 dark:border-indigo-800/40 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                    <span class="material-symbols-outlined text-2xl">person</span>
+                </div>
+                <div>
+                    <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">{{ lab_request.patient.fullname }}</h2>
+                    <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex-wrap">
+                        <span>📞 {{ lab_request.patient.phone }}</span>
+                        {% if lab_request.patient.age %}<span>Age: {{ lab_request.patient.age }}</span>{% endif %}
+                        {% if lab_request.patient.reference_number %}<span>Ref: <strong class="text-indigo-600 dark:text-indigo-400">{{ lab_request.patient.reference_number }}</strong></span>{% endif %}
+                        <span>{{ lab_request.created_at|date:"M d, Y H:i" }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+                {% if lab_request.doctor %}
+                    <span class="inline-flex items-center gap-1 px-3 py-1 rounded-xl text-xs font-bold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/20">
+                        <span class="material-symbols-outlined text-sm">stethoscope</span>
+                        Dr. {{ lab_request.doctor.get_full_name|default:lab_request.doctor.username }}
+                    </span>
+                {% else %}
+                    <span class="inline-flex items-center gap-1 px-3 py-1 rounded-xl text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                        <span class="material-symbols-outlined text-sm">directions_walk</span>
+                        Walk-in Patient
+                    </span>
+                {% endif %}
+                {% if lab_request.urgency == 'stat' %}
+                    <span class="px-3 py-1 rounded-xl text-xs font-bold bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/30">⚡ STAT</span>
+                {% elif lab_request.urgency == 'urgent' %}
+                    <span class="px-3 py-1 rounded-xl text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30">Urgent</span>
+                {% else %}
+                    <span class="px-3 py-1 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">Routine</span>
+                {% endif %}
+                {% if lab_request.status == 'completed' %}
+                    <span class="px-3 py-1 rounded-xl text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">✓ Completed</span>
+                {% elif lab_request.status == 'in_progress' %}
+                    <span class="px-3 py-1 rounded-xl text-xs font-bold bg-blue-500/15 text-blue-700 dark:text-blue-400 border border-blue-500/30">In Progress</span>
+                {% else %}
+                    <span class="px-3 py-1 rounded-xl text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30">Pending</span>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if lab_request.clinical_notes %}
+            <div class="px-6 py-3 bg-amber-50/60 dark:bg-amber-950/20 border-b border-amber-200/40 dark:border-amber-800/30 flex items-start gap-3">
+                <span class="material-symbols-outlined text-amber-500 text-lg mt-0.5">clinical_notes</span>
+                <div>
+                    <p class="text-[11px] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider">Doctor's Clinical Notes</p>
+                    <p class="text-xs text-amber-900 dark:text-amber-200 mt-0.5">{{ lab_request.clinical_notes }}</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Result Entry Form -->
+    <form method="post" action="{% url 'demo:enter_lab_result' request_id=lab_request.id %}">
+        {% csrf_token %}
+
+        <div class="space-y-4">
+
+            {% for item in ordered_tests %}
+
+                <!-- ===== PANEL WITH SUB-TESTS ===== -->
+                {% if item.is_panel %}
+                <div class="glass rounded-2xl border border-indigo-300/40 dark:border-indigo-700/40 overflow-hidden">
+                    <div class="px-5 py-3 bg-indigo-50/70 dark:bg-indigo-950/30 border-b border-indigo-200/50 dark:border-indigo-800/40 flex items-center gap-3">
+                        <span class="material-symbols-outlined text-indigo-500 text-xl">layers</span>
+                        <div>
+                            <h4 class="text-sm font-extrabold text-indigo-900 dark:text-indigo-200">{{ item.catalog_test.name }}</h4>
+                            <p class="text-[11px] text-indigo-600 dark:text-indigo-400">
+                                Specimen: {{ item.catalog_test.specimen_type }} &bull; {{ item.sub_test_items|length }} sub-tests
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Column Headers -->
+                    <div class="grid grid-cols-12 gap-2 px-5 py-2 bg-slate-100/60 dark:bg-slate-800/60 text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                        <div class="col-span-5">Test Parameter</div>
+                        <div class="col-span-3">Reference Range</div>
+                        <div class="col-span-2">Unit</div>
+                        <div class="col-span-2">Result Value</div>
+                    </div>
+
+                    <div class="divide-y divide-slate-200/50 dark:divide-slate-700/40">
+                        {% for sitem in item.sub_test_items %}
+                            {% with st=sitem.test %}
+                            <div class="grid grid-cols-12 gap-2 items-center px-5 py-3 hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
+                                <div class="col-span-5">
+                                    <p class="text-xs font-semibold text-slate-900 dark:text-slate-100">{{ st.name }}</p>
+                                    <p class="text-[11px] font-mono text-slate-400 dark:text-slate-500">{{ st.code }}</p>
+                                </div>
+                                <div class="col-span-3 text-xs font-mono">
+                                    {% if st.normal_range_min is not None and st.normal_range_max is not None %}
+                                        <span class="text-emerald-700 dark:text-emerald-400 font-semibold">{{ st.normal_range_min }} – {{ st.normal_range_max }}</span>
+                                    {% elif st.normal_range_text %}
+                                        <span class="text-slate-600 dark:text-slate-300">{{ st.normal_range_text }}</span>
+                                    {% else %}
+                                        <span class="text-slate-400 italic">N/A</span>
+                                    {% endif %}
+                                </div>
+                                <div class="col-span-2 text-xs font-mono text-slate-500 dark:text-slate-400">
+                                    {{ st.unit|default:"—" }}
+                                </div>
+                                <div class="col-span-2 flex items-center gap-1">
+                                    <input type="text"
+                                           name="result_{{ st.id }}"
+                                           value="{{ sitem.pre_filled }}"
+                                           placeholder="value"
+                                           autocomplete="off"
+                                           {% if st.normal_range_min is not None %}data-min="{{ st.normal_range_min }}" data-max="{{ st.normal_range_max }}"{% endif %}
+                                           oninput="highlightFlag(this)"
+                                           class="result-input w-full px-2 py-1.5 text-xs font-mono font-bold rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all">
+                                </div>
+                            </div>
+                            {% endwith %}
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- ===== INDIVIDUAL CATALOG TEST ===== -->
+                {% elif item.is_individual %}
+                <div class="glass rounded-2xl border border-slate-200/50 dark:border-slate-700/50 overflow-hidden">
+                    <div class="grid grid-cols-12 gap-2 items-center px-5 py-4">
+                        <div class="col-span-5 flex items-center gap-3">
+                            <span class="material-symbols-outlined text-slate-400 text-lg">science</span>
+                            <div>
+                                <p class="text-sm font-bold text-slate-900 dark:text-white">{{ item.catalog_test.name }}</p>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">{{ item.catalog_test.specimen_type }} &bull; <span class="font-mono">{{ item.catalog_test.code }}</span></p>
+                            </div>
+                        </div>
+                        <div class="col-span-3 text-xs font-mono">
+                            {% if item.catalog_test.normal_range_min is not None and item.catalog_test.normal_range_max is not None %}
+                                <p class="text-[10px] text-slate-400 uppercase font-semibold mb-0.5">Ref Range</p>
+                                <span class="text-emerald-700 dark:text-emerald-400 font-bold">{{ item.catalog_test.normal_range_min }} – {{ item.catalog_test.normal_range_max }}</span>
+                            {% elif item.catalog_test.normal_range_text %}
+                                <span class="text-slate-600 dark:text-slate-300">{{ item.catalog_test.normal_range_text }}</span>
+                            {% else %}
+                                <span class="text-slate-400 italic">No range</span>
+                            {% endif %}
+                        </div>
+                        <div class="col-span-2 text-xs font-mono text-slate-500 dark:text-slate-400">
+                            {{ item.catalog_test.unit|default:"—" }}
+                        </div>
+                        <div class="col-span-2 flex items-center gap-1">
+                            <input type="text"
+                                   name="result_{{ item.catalog_test.id }}"
+                                   value="{{ item.pre_filled }}"
+                                   placeholder="Enter value"
+                                   autocomplete="off"
+                                   {% if item.catalog_test.normal_range_min is not None %}data-min="{{ item.catalog_test.normal_range_min }}" data-max="{{ item.catalog_test.normal_range_max }}"{% endif %}
+                                   oninput="highlightFlag(this)"
+                                   class="result-input w-full px-2.5 py-1.5 text-xs font-mono font-bold rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== FREE-TEXT / UNLISTED TEST ===== -->
+                {% else %}
+                <div class="glass rounded-2xl border border-slate-200/50 dark:border-slate-700/50 overflow-hidden">
+                    <div class="flex items-center gap-4 px-5 py-4">
+                        <span class="material-symbols-outlined text-slate-400 text-lg">text_fields</span>
+                        <div class="flex-1">
+                            <p class="text-sm font-bold text-slate-900 dark:text-white">{{ item.line }}</p>
+                            <p class="text-[11px] text-slate-400 italic">Not in catalog — enter result as free text</p>
+                        </div>
+                        <div class="flex-1 max-w-sm">
+                            <input type="text"
+                                   name="result_custom_{{ item.slug }}"
+                                   value="{{ item.pre_filled }}"
+                                   placeholder="e.g. Negative, 5.4 mmol/L, Reactive..."
+                                   autocomplete="off"
+                                   class="w-full px-2.5 py-1.5 text-xs font-mono rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+            {% empty %}
+                <div class="glass rounded-2xl p-10 text-center border border-slate-200/50 dark:border-slate-700/50">
+                    <span class="material-symbols-outlined text-4xl text-slate-300 dark:text-slate-600 mb-2 block">science_off</span>
+                    <p class="text-sm font-semibold text-slate-500 dark:text-slate-400">No ordered tests found in this request.</p>
+                </div>
+            {% endfor %}
+
+        </div>
+
+        <!-- Footer: Remarks + Submit -->
+        <div class="glass rounded-2xl p-5 border border-slate-200/50 dark:border-slate-700/50 space-y-4 mt-4">
+            <div>
+                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">
+                    Technician Remarks / Specimen Notes (Optional)
+                </label>
+                <textarea name="technician_remarks" rows="2"
+                          placeholder="e.g. Lipemic specimen. Hemolysis noted. Repeat advised."
+                          class="w-full p-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-800/50 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+            </div>
+
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200/50 dark:border-emerald-800/30">
+                <input type="checkbox" id="mark_completed" name="mark_completed" value="1"
+                       {% if lab_request.status == 'completed' %}checked{% endif %}
+                       class="w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500 cursor-pointer">
+                <label for="mark_completed" class="cursor-pointer">
+                    <span class="text-xs font-bold text-slate-800 dark:text-slate-200">Mark as <span class="text-emerald-600 dark:text-emerald-400">COMPLETED & VERIFIED</span></span>
+                    <span class="block text-[11px] font-normal text-slate-500 dark:text-slate-400">Finalizes results and enables the printable report.</span>
+                </label>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-2">
+                <a href="{% url 'demo:lab_dashboard' %}" class="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition-colors">
+                    Cancel
+                </a>
+                <button type="submit" class="px-7 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all shadow-lg shadow-indigo-500/25 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-base">save</span>
+                    Save Results
+                </button>
+            </div>
+        </div>
+
+    </form>
+
+</div>
+
+<script>
+function highlightFlag(input) {
+    const min = parseFloat(input.dataset.min);
+    const max = parseFloat(input.dataset.max);
+    const val = parseFloat(input.value);
+
+    // Remove existing live flag if any
+    const next = input.nextElementSibling;
+    if (next && next.classList.contains('live-flag')) next.remove();
+
+    input.style.borderColor = '';
+    input.style.color = '';
+
+    if (isNaN(val) || isNaN(min) || isNaN(max)) return;
+
+    const flagEl = document.createElement('span');
+    flagEl.className = 'live-flag text-[10px] font-extrabold px-1.5 py-0.5 rounded ml-1 whitespace-nowrap';
+
+    if (val < min) {
+        input.style.borderColor = '#f59e0b';
+        input.style.color = '#d97706';
+        flagEl.textContent = '↓ LOW';
+        flagEl.style.cssText = 'background:#fef3c7;color:#b45309;';
+    } else if (val > max) {
+        input.style.borderColor = '#ef4444';
+        input.style.color = '#dc2626';
+        flagEl.textContent = '↑ HIGH';
+        flagEl.style.cssText = 'background:#fee2e2;color:#b91c1c;';
+    } else {
+        input.style.borderColor = '#10b981';
+        input.style.color = '#059669';
+        flagEl.textContent = '✓ NL';
+        flagEl.style.cssText = 'background:#d1fae5;color:#065f46;';
+    }
+    input.insertAdjacentElement('afterend', flagEl);
+}
+
+// Trigger flags on page load for pre-filled values
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.result-input').forEach(inp => {
+        if (inp.value) highlightFlag(inp);
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete All Reports - Confirmation{% endblock %}
+
+{% block page_header %}Delete All Reports{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="glass rounded-2xl p-8">
+        <!-- Warning Header -->
+        <div class="flex items-center gap-4 mb-6">
+            <div class="w-16 h-16 bg-red-100 dark:bg-red-900/30 rounded-2xl flex items-center justify-center">
+                <span class="material-symbols-outlined text-3xl text-red-600 dark:text-red-400">warning</span>
+            </div>
+            <div>
+                <h1 class="text-2xl font-bold text-slate-900 dark:text-white mb-2">Delete All Reports</h1>
+                <p class="text-slate-600 dark:text-slate-400">This action cannot be undone</p>
+            </div>
+        </div>
+
+        <!-- Warning Message -->
+        <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 mb-6">
+            <div class="flex items-start gap-3">
+                <span class="material-symbols-outlined text-red-600 dark:text-red-400 mt-1">error_outline</span>
+                <div>
+                    <h3 class="font-semibold text-red-900 dark:text-red-100 mb-2">Warning: Irreversible Action</h3>
+                    <p class="text-red-800 dark:text-red-200 text-sm">
+                        You are about to delete <strong>{{ total_reports }}</strong> echocardiogram reports from the system. 
+                        This action cannot be undone and all patient data will be permanently lost.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- What will be deleted -->
+        <div class="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-6 mb-6">
+            <h3 class="font-semibold text-slate-900 dark:text-white mb-4">What will be deleted:</h3>
+            <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-400">
+                <li class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-red-500">delete</span>
+                    All {{ total_reports }} echocardiogram reports
+                </li>
+                <li class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-red-500">person_off</span>
+                    Patient information and medical data
+                </li>
+                <li class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-red-500">calendar_today</span>
+                    Report dates and timestamps
+                </li>
+                <li class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-red-500">medical_information</span>
+                    EF%, LVDD, and other cardiac measurements
+                </li>
+                <li class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-red-500">description</span>
+                    Comments and conclusions
+                </li>
+            </ul>
+        </div>
+
+        <!-- What happens after deletion -->
+        <div class="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-6 mb-6">
+            <h3 class="font-semibold text-blue-900 dark:text-blue-100 mb-4">After deletion:</h3>
+            <ul class="space-y-2 text-sm text-blue-800 dark:text-blue-200">
+                <li class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-blue-500">check_circle</span>
+                    The system will be ready for new data import
+                </li>
+                <li class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-blue-500">check_circle</span>
+                    You can import new data using the "Import Data" button
+                </li>
+                <li class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-blue-500">check_circle</span>
+                    All report counters will be reset to zero
+                </li>
+            </ul>
+        </div>
+
+        <!-- Confirmation Form -->
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            
+            <!-- Confirmation Checkbox -->
+            <div class="flex items-start gap-3">
+                <input type="checkbox" 
+                       id="confirm_delete" 
+                       name="confirm_delete" 
+                       required
+                       class="mt-1 w-4 h-4 text-red-600 border-red-300 rounded focus:ring-red-500">
+                <label for="confirm_delete" class="text-sm text-slate-600 dark:text-slate-400">
+                    I understand that this action will permanently delete all {{ total_reports }} reports and cannot be undone.
+                </label>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-3 pt-4">
+                <a href="{% url 'demo:report_list' %}" 
+                   class="flex-1 px-6 py-3 glass rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors font-medium text-center">
+                    Cancel
+                </a>
+                <button type="submit" 
+                        class="flex-1 px-6 py-3 bg-red-600 hover:bg-red-700 text-white rounded-xl font-medium transition-colors flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined">delete_sweep</span>
+                    Delete All {{ total_reports }} Reports
+                </button>
+            </div>
+        </form>
+
+        <!-- Alternative Actions -->
+        <div class="mt-6 pt-6 border-t border-slate-200 dark:border-slate-700">
+            <p class="text-sm text-slate-600 dark:text-slate-400 mb-3">Alternative actions:</p>
+            <div class="flex flex-col sm:flex-row gap-3">
+                <a href="{% url 'demo:backup_export' %}" 
+                   class="px-4 py-2 glass rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-2 justify-center">
+                    <span class="material-symbols-outlined">download</span>
+                    Export & Backup First
+                </a>
+                <a href="{% url 'demo:report_list' %}" 
+                   class="px-4 py-2 glass rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-2 justify-center">
+                    <span class="material-symbols-outlined">arrow_back</span>
+                    Back to Reports
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

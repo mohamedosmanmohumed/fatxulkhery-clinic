@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Clinic Management System{% endblock %}
+
+{% block page_header %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Welcome Section -->
+    <div class="glass rounded-2xl p-6 hover-lift">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-2">
+                    Welcome back, {{ user.get_full_name|default:user.username }}!
+                </h2>
+                <p class="text-slate-600 dark:text-slate-400">
+                    Here's what's happening at your clinic today.
+                </p>
+            </div>
+            <div class="w-16 h-16 bg-gradient-to-br from-primary to-indigo-600 rounded-2xl flex items-center justify-center">
+                <span class="material-symbols-outlined text-white text-2xl">dashboard</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Total Patients -->
+        <div class="glass rounded-2xl p-6 hover-lift">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-gradient-to-br from-primary to-indigo-600 rounded-xl flex items-center justify-center">
+                    <span class="material-symbols-outlined text-white text-xl">people</span>
+                </div>
+                <span class="text-xs font-semibold text-white bg-gradient-to-r from-primary to-indigo-600 px-2 py-1 rounded-lg">+12%</span>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-1">1,284</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Total Patients</p>
+        </div>
+
+        <!-- Today's Appointments -->
+        <div class="glass rounded-2xl p-6 hover-lift">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-gradient-to-br from-primary to-indigo-600 rounded-xl flex items-center justify-center">
+                    <span class="material-symbols-outlined text-white text-xl">calendar_month</span>
+                </div>
+                <span class="text-xs font-semibold text-white bg-gradient-to-r from-primary to-indigo-600 px-2 py-1 rounded-lg">Today</span>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-1">24</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Appointments</p>
+        </div>
+
+        <!-- Pending Prescriptions -->
+        <div class="glass rounded-2xl p-6 hover-lift">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-gradient-to-br from-primary to-indigo-600 rounded-xl flex items-center justify-center">
+                    <span class="material-symbols-outlined text-white text-xl">medication</span>
+                </div>
+                <span class="text-xs font-semibold text-white bg-gradient-to-r from-primary to-indigo-600 px-2 py-1 rounded-lg">Pending</span>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-1">8</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Prescriptions</p>
+        </div>
+
+        <!-- Revenue -->
+        <div class="glass rounded-2xl p-6 hover-lift">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-gradient-to-br from-primary to-indigo-600 rounded-xl flex items-center justify-center">
+                    <span class="material-symbols-outlined text-white text-xl">payments</span>
+                </div>
+                <span class="text-xs font-semibold text-white bg-gradient-to-r from-primary to-indigo-600 px-2 py-1 rounded-lg">+8%</span>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-1">$12,450</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">This Month</p>
+        </div>
+    </div>
+
+    <!-- Recent Activity & Quick Actions -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Recent Appointments -->
+        <div class="lg:col-span-2 glass rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Recent Appointments</h3>
+                <a href="#" class="text-sm text-primary hover:text-primary/80 transition-colors">View All</a>
+            </div>
+            <div class="space-y-4">
+                <!-- Appointment Item 1 -->
+                <div class="flex items-center gap-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+                    <div class="w-10 h-10 bg-emerald-100 dark:bg-emerald-900/30 rounded-full flex items-center justify-center">
+                        <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-sm">person</span>
+                    </div>
+                    <div class="flex-1">
+                        <p class="font-medium text-slate-900 dark:text-white">Ahmed Mohamed</p>
+                        <p class="text-sm text-slate-600 dark:text-slate-400">General Checkup • 10:30 AM</p>
+                    </div>
+                    <span class="px-2 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg">Confirmed</span>
+                </div>
+
+                <!-- Appointment Item 2 -->
+                <div class="flex items-center gap-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+                    <div class="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center">
+                        <span class="material-symbols-outlined text-blue-600 dark:text-blue-400 text-sm">person</span>
+                    </div>
+                    <div class="flex-1">
+                        <p class="font-medium text-slate-900 dark:text-white">Fatima Ali</p>
+                        <p class="text-sm text-slate-600 dark:text-slate-400">Dental • 11:15 AM</p>
+                    </div>
+                    <span class="px-2 py-1 text-xs font-semibold text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30 rounded-lg">Pending</span>
+                </div>
+
+                <!-- Appointment Item 3 -->
+                <div class="flex items-center gap-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+                    <div class="w-10 h-10 bg-purple-100 dark:bg-purple-900/30 rounded-full flex items-center justify-center">
+                        <span class="material-symbols-outlined text-purple-600 dark:text-purple-400 text-sm">person</span>
+                    </div>
+                    <div class="flex-1">
+                        <p class="font-medium text-slate-900 dark:text-white">Hassan Ibrahim</p>
+                        <p class="text-sm text-slate-600 dark:text-slate-400">Cardiology • 2:00 PM</p>
+                    </div>
+                    <span class="px-2 py-1 text-xs font-semibold text-slate-600 dark:text-slate-400 bg-slate-200 dark:bg-slate-700 rounded-lg">Completed</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="glass rounded-2xl p-6">
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-6">Quick Actions</h3>
+            <div class="space-y-3">
+                <button class="w-full flex items-center gap-3 p-3 rounded-xl bg-primary text-white hover:bg-primary/90 transition-colors">
+                    <span class="material-symbols-outlined">person_add</span>
+                    <span class="font-medium">Register Patient</span>
+                </button>
+                <button class="w-full flex items-center gap-3 p-3 rounded-xl glass hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-700 dark:text-slate-300">
+                    <span class="material-symbols-outlined">add_circle</span>
+                    <span class="font-medium">Book Appointment</span>
+                </button>
+                <button class="w-full flex items-center gap-3 p-3 rounded-xl glass hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-700 dark:text-slate-300">
+                    <span class="material-symbols-outlined">medication</span>
+                    <span class="font-medium">Add Prescription</span>
+                </button>
+                <button class="w-full flex items-center gap-3 p-3 rounded-xl glass hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-700 dark:text-slate-300">
+                    <span class="material-symbols-outlined">receipt_long</span>
+                    <span class="font-medium">Generate Report</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,234 @@
+{% extends 'base.html' %}
+
+{% block title %}Master Lab Test Catalog | {{ clinic.name|default:"Clinic Management System" }}{% endblock %}
+
+{% block page_header %}Master Laboratory Test Catalog{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Top Action Bar -->
+    <div class="glass rounded-2xl p-4 border border-slate-200/50 dark:border-slate-700/50 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <span class="material-symbols-outlined text-indigo-500">folder_managed</span>
+                Master Panels & Sub-Test Catalog
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">All diagnostic panels and individual tests. Create, edit, or disable catalog items.</p>
+        </div>
+        <div class="flex items-center gap-3 w-full sm:w-auto flex-wrap justify-end">
+            <a href="{% url 'demo:create_lab_test' %}" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-2 transition-colors shadow-md shadow-indigo-500/20">
+                <span class="material-symbols-outlined text-base">add</span>
+                New Panel / Test
+            </a>
+            {% if not panels %}
+                <a href="{% url 'demo:seed_default_panels' %}" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-2 transition-colors shadow-md shadow-emerald-500/20">
+                    <span class="material-symbols-outlined text-base">auto_fix</span>
+                    Auto-seed Standard Panels
+                </a>
+            {% endif %}
+            <a href="{% url 'demo:lab_dashboard' %}" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-2 transition-colors">
+                <span class="material-symbols-outlined text-base">arrow_back</span>
+                Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Search & Category Filter -->
+    <div class="glass rounded-2xl p-4 border border-slate-200/50 dark:border-slate-700/50 flex flex-col md:flex-row gap-4">
+        <form method="get" action="{% url 'demo:lab_catalog' %}" class="flex items-center gap-2 flex-1">
+            <div class="relative flex-1">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">search</span>
+                <input type="text" name="q" value="{{ search_query }}" placeholder="Search panels, test names, or codes..." 
+                       class="w-full pl-9 pr-4 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-800/50 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <select name="category" class="p-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-800/50 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500">
+                <option value="all" {% if category_filter == 'all' %}selected{% endif %}>All Categories</option>
+                {% for cat_val, cat_label in categories %}
+                    <option value="{{ cat_val }}" {% if category_filter == cat_val %}selected{% endif %}>{{ cat_label }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700 transition-colors">
+                Filter
+            </button>
+            {% if search_query or category_filter != 'all' %}
+                <a href="{% url 'demo:lab_catalog' %}" class="px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-800 dark:hover:text-white transition-colors">
+                    Clear
+                </a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Master Panels -->
+    {% if panels %}
+        <div class="space-y-4">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <span class="material-symbols-outlined text-indigo-500 text-xl">layers</span>
+                Master Diagnostic Panels
+                <span class="text-xs bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 px-2 py-0.5 rounded-full font-semibold">{{ panels|length }}</span>
+            </h3>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                {% for panel in panels %}
+                    <div class="glass rounded-2xl border {% if panel.is_active %}border-slate-200/50 dark:border-slate-700/50{% else %}border-rose-300/50 dark:border-rose-900/50 opacity-70{% endif %} overflow-hidden">
+                        
+                        <!-- Panel Header -->
+                        <div class="p-4 flex items-center justify-between border-b border-slate-200/50 dark:border-slate-700/50 {% if not panel.is_active %}bg-rose-50/30 dark:bg-rose-950/20{% endif %}">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-xl flex items-center justify-center
+                                    {% if panel.category == 'cardiology' %}bg-rose-500/15 text-rose-600 dark:text-rose-400
+                                    {% elif panel.category == 'hematology' %}bg-red-500/15 text-red-600 dark:text-red-400
+                                    {% elif panel.category == 'endocrinology' %}bg-purple-500/15 text-purple-600 dark:text-purple-400
+                                    {% elif panel.category == 'hormonal' %}bg-pink-500/15 text-pink-600 dark:text-pink-400
+                                    {% elif panel.category == 'microbiology' %}bg-green-500/15 text-green-600 dark:text-green-400
+                                    {% else %}bg-indigo-500/15 text-indigo-600 dark:text-indigo-400{% endif %}">
+                                    <span class="material-symbols-outlined text-lg">
+                                        {% if panel.category == 'cardiology' %}favorite
+                                        {% elif panel.category == 'hematology' %}water_drop
+                                        {% elif panel.category == 'endocrinology' %}psychiatry
+                                        {% elif panel.category == 'microbiology' %}coronavirus
+                                        {% else %}science{% endif %}
+                                    </span>
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <h4 class="text-sm font-bold text-slate-900 dark:text-white">{{ panel.name }}</h4>
+                                        {% if not panel.is_active %}
+                                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400">Inactive</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="flex items-center gap-2 mt-0.5">
+                                        <span class="text-[11px] font-mono text-slate-500 dark:text-slate-400">{{ panel.code }}</span>
+                                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 capitalize">{{ panel.get_category_display }}</span>
+                                        {% if panel.price and panel.price > 0 %}
+                                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-semibold">${{ panel.price }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            <a href="{% url 'demo:edit_lab_test' test_id=panel.id %}" class="p-2 rounded-xl text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/20 transition-colors">
+                                <span class="material-symbols-outlined text-lg">edit</span>
+                            </a>
+                        </div>
+
+                        <!-- Sub-Tests -->
+                        <div class="p-3">
+                            {% if panel.sub_tests.all %}
+                                <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Sub-Tests Included ({{ panel.sub_tests.count }}):</p>
+                                <div class="space-y-1.5">
+                                    {% for st in panel.sub_tests.all %}
+                                        <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50 text-xs">
+                                            <div class="flex items-center gap-2">
+                                                <span class="material-symbols-outlined text-slate-400 text-sm">science</span>
+                                                <span class="font-medium text-slate-800 dark:text-slate-200">{{ st.name }}</span>
+                                                <span class="font-mono text-[10px] text-slate-500">({{ st.code }})</span>
+                                            </div>
+                                            <div class="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                                                {% if st.normal_range_min is not None and st.normal_range_max is not None %}
+                                                    <span class="bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded font-mono">{{ st.normal_range_min }}-{{ st.normal_range_max }}</span>
+                                                {% endif %}
+                                                {% if st.unit %}
+                                                    <span class="italic">{{ st.unit }}</span>
+                                                {% endif %}
+                                                <a href="{% url 'demo:edit_lab_test' test_id=st.id %}" class="text-indigo-500 hover:text-indigo-700">
+                                                    <span class="material-symbols-outlined text-xs">edit</span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="p-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-400">
+                                    No sub-tests assigned. <a href="{% url 'demo:create_lab_test' %}" class="text-indigo-500 hover:underline">Add sub-test →</a>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Individual Standalone Tests -->
+    {% if standalone_tests %}
+        <div class="space-y-3">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <span class="material-symbols-outlined text-emerald-500 text-xl">science</span>
+                Individual Standalone Tests
+                <span class="text-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-full font-semibold">{{ standalone_tests|length }}</span>
+            </h3>
+
+            <div class="glass rounded-2xl border border-slate-200/50 dark:border-slate-700/50 overflow-hidden">
+                <table class="w-full text-xs text-left text-slate-600 dark:text-slate-300">
+                    <thead class="bg-slate-100/70 dark:bg-slate-800/70 text-slate-700 dark:text-slate-200 uppercase tracking-wider font-bold border-b border-slate-200/50 dark:border-slate-700/50">
+                        <tr>
+                            <th class="py-3 px-4">Test Name / Code</th>
+                            <th class="py-3 px-4">Category</th>
+                            <th class="py-3 px-4">Specimen</th>
+                            <th class="py-3 px-4">Reference Range</th>
+                            <th class="py-3 px-4">Price</th>
+                            <th class="py-3 px-4">Status</th>
+                            <th class="py-3 px-4 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200/50 dark:divide-slate-700/50">
+                        {% for test in standalone_tests %}
+                            <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors {% if not test.is_active %}opacity-50{% endif %}">
+                                <td class="py-3 px-4">
+                                    <p class="font-bold text-slate-900 dark:text-white">{{ test.name }}</p>
+                                    <p class="font-mono text-[11px] text-slate-500 dark:text-slate-400">{{ test.code }}</p>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <span class="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 capitalize">{{ test.get_category_display }}</span>
+                                </td>
+                                <td class="py-3 px-4 text-[11px] text-slate-500 dark:text-slate-400">{{ test.specimen_type }}</td>
+                                <td class="py-3 px-4 font-mono text-[11px]">
+                                    {% if test.normal_range_min is not None and test.normal_range_max is not None %}
+                                        <span class="text-emerald-700 dark:text-emerald-400">{{ test.normal_range_min }} – {{ test.normal_range_max }} {{ test.unit }}</span>
+                                    {% elif test.normal_range_text %}
+                                        <span class="text-slate-600 dark:text-slate-300">{{ test.normal_range_text }}</span>
+                                    {% else %}
+                                        <span class="text-slate-400">Not set</span>
+                                    {% endif %}
+                                </td>
+                                <td class="py-3 px-4 font-semibold text-emerald-700 dark:text-emerald-400">${{ test.price }}</td>
+                                <td class="py-3 px-4">
+                                    {% if test.is_active %}
+                                        <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">Active</span>
+                                    {% else %}
+                                        <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td class="py-3 px-4 text-right">
+                                    <a href="{% url 'demo:edit_lab_test' test_id=test.id %}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-[11px] transition-colors">
+                                        <span class="material-symbols-outlined text-xs">edit</span>
+                                        Edit
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
+
+    {% if not panels and not standalone_tests %}
+        <div class="glass rounded-2xl p-16 border border-slate-200/50 dark:border-slate-700/50 text-center">
+            <span class="material-symbols-outlined text-6xl text-slate-300 dark:text-slate-600 mb-3 block">folder_open</span>
+            <h3 class="text-lg font-bold text-slate-700 dark:text-slate-300">No Tests in Catalog</h3>
+            <p class="text-xs text-slate-500 mt-1 mb-5">Start by seeding the standard medical panels or create a custom test.</p>
+            <div class="flex items-center justify-center gap-3">
+                <a href="{% url 'demo:seed_default_panels' %}" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors shadow-md shadow-emerald-500/20">
+                    ⚡ Auto-seed Standard Panels (Cardiac, Lipid, CBC, RFT, LFT, Thyroid)
+                </a>
+                <a href="{% url 'demo:create_lab_test' %}" class="px-5 py-2.5 rounded-xl border border-indigo-500 text-indigo-600 dark:text-indigo-400 text-xs font-bold hover:bg-indigo-50 dark:hover:bg-indigo-950/20 transition-colors">
+                    + Create Custom Test
+                </a>
+            </div>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

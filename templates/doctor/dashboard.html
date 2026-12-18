@@ -1,0 +1,284 @@
+{% extends 'base.html' %}
+
+{% block title %}Doctor Dashboard{% endblock %}
+
+{% block page_header %}Doctor Dashboard{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <!-- Statistics Overview -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="glass rounded-xl p-6 border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center mb-4">
+                <span class="material-symbols-outlined text-3xl text-blue-500">people</span>
+                <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Total Patients</h3>
+            </div>
+            <p class="text-3xl font-bold text-slate-900 dark:text-white">{{ stats.total_today }}</p>
+            <p class="text-sm text-slate-600 dark:text-slate-400">All patients registered today</p>
+        </div>
+        
+        <div class="glass rounded-xl p-6 border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center mb-4">
+                <span class="material-symbols-outlined text-3xl text-amber-500">hourglass_top</span>
+                <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Waiting</h3>
+            </div>
+            <p class="text-3xl font-bold text-slate-900 dark:text-white">{{ stats.waiting_today }}</p>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Patients waiting to see doctor</p>
+        </div>
+        
+        <div class="glass rounded-xl p-6 border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center mb-4">
+                <span class="material-symbols-outlined text-3xl text-green-500">check_circle</span>
+                <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Entered</h3>
+            </div>
+            <p class="text-3xl font-bold text-slate-900 dark:text-white">{{ stats.entered_today }}</p>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Patients seen by doctor</p>
+        </div>
+        
+    </div>
+
+    <!-- Patients Registered by Reception Today -->
+    <div class="glass rounded-2xl shadow-lg overflow-hidden mb-6">
+        <div class="p-6 border-b border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-semibold text-slate-900 dark:text-white">
+                    <span class="material-symbols-outlined text-xl align-middle mr-2">groups</span>
+                    Patients Registered by Reception Today
+                </h2>
+                <div class="text-sm text-slate-600 dark:text-slate-400">
+                    {{ today_patients|length }} total
+                </div>
+            </div>
+        </div>
+        <div class="p-6">
+            {% if today_patients %}
+                <div class="space-y-3">
+                    {% for patient in today_patients %}
+                    <div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                        <div class="flex items-center gap-3">
+                            {% if patient.paid_status == 'jawaab' %}
+                                <span class="inline-flex items-center justify-center w-8 h-8 bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400 rounded-full font-semibold text-sm">
+                                    J
+                                </span>
+                            {% else %}
+                                <span class="inline-flex items-center justify-center w-8 h-8 bg-primary/10 text-primary rounded-full font-semibold text-sm">
+                                    {{ patient.queue_number }}
+                                </span>
+                            {% endif %}
+                            <div>
+                                <p class="font-medium text-slate-900 dark:text-white">{{ patient.fullname }}</p>
+                                <p class="text-sm text-slate-600 dark:text-slate-400">{{ patient.phone }}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            {% if patient.paid_status == 'paid' %}
+                                <span class="text-emerald-600 dark:text-emerald-400" title="Paid">
+                                    <span class="material-symbols-outlined text-sm">payments</span>
+                                </span>
+                            {% else %}
+                                <span class="text-red-600 dark:text-red-400" title="Not Paid">
+                                    <span class="material-symbols-outlined text-sm">money_off</span>
+                                </span>
+                            {% endif %}
+                            {% if patient.entered_status == 'entered' %}
+                                <span class="text-green-600 dark:text-green-400" title="Entered">
+                                    <span class="material-symbols-outlined text-sm">check_circle</span>
+                                </span>
+                            {% else %}
+                                <span class="text-amber-600 dark:text-amber-400" title="Waiting">
+                                    <span class="material-symbols-outlined text-sm">hourglass_top</span>
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-8">
+                    <span class="material-symbols-outlined text-4xl text-slate-400 mb-2">person_off</span>
+                    <p class="text-slate-600 dark:text-slate-400">No patients registered by reception today</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Doctor Profile Summary -->
+    {% if profile.specialization or profile.license_number %}
+        <div class="glass rounded-2xl p-6">
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4">Professional Information</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                {% if profile.specialization %}
+                    <div class="text-center">
+                        <div class="w-12 h-12 bg-emerald-100 dark:bg-emerald-900/30 rounded-xl flex items-center justify-center mx-auto mb-2">
+                            <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-xl">medical_services</span>
+                        </div>
+                        <p class="text-sm font-medium text-slate-700 dark:text-slate-300">{{ profile.specialization.name }}</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Specialization</p>
+                    </div>
+                {% endif %}
+                
+                {% if profile.license_number %}
+                    <div class="text-center">
+                        <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center mx-auto mb-2">
+                            <span class="material-symbols-outlined text-blue-600 dark:text-blue-400 text-xl">badge</span>
+                        </div>
+                        <p class="text-sm font-medium text-slate-700 dark:text-slate-300">{{ profile.license_number }}</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">License Number</p>
+                    </div>
+                {% endif %}
+                
+                {% if profile.experience_years %}
+                    <div class="text-center">
+                        <div class="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 rounded-xl flex items-center justify-center mx-auto mb-2">
+                            <span class="material-symbols-outlined text-purple-600 dark:text-purple-400 text-xl">work_history</span>
+                        </div>
+                        <p class="text-sm font-medium text-slate-700 dark:text-slate-300">{{ profile.experience_years }} years</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Experience</p>
+                    </div>
+                {% endif %}
+                
+                {% if profile.consultation_fee %}
+                    <div class="text-center">
+                        <div class="w-12 h-12 bg-green-100 dark:bg-green-900/30 rounded-xl flex items-center justify-center mx-auto mb-2">
+                            <span class="material-symbols-outlined text-green-600 dark:text-green-400 text-xl">payments</span>
+                        </div>
+                        <p class="text-sm font-medium text-slate-700 dark:text-slate-300">${{ profile.consultation_fee }}</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Consultation Fee</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Today's Appointments -->
+        <div class="glass rounded-2xl p-6 hover-lift">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center">
+                    <span class="material-symbols-outlined text-blue-600 dark:text-blue-400 text-xl">calendar_month</span>
+                </div>
+                <span class="text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-900/30 px-2 py-1 rounded-lg">Today</span>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-1">8</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Appointments</p>
+        </div>
+
+        <!-- Total Patients -->
+        <div class="glass rounded-2xl p-6 hover-lift">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-emerald-100 dark:bg-emerald-900/30 rounded-xl flex items-center justify-center">
+                    <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-xl">people</span>
+                </div>
+                <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-900/30 px-2 py-1 rounded-lg">+5</span>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-1">156</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Total Patients</p>
+        </div>
+
+        <!-- Pending Prescriptions -->
+        <div class="glass rounded-2xl p-6 hover-lift">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-amber-100 dark:bg-amber-900/30 rounded-xl flex items-center justify-center">
+                    <span class="material-symbols-outlined text-amber-600 dark:text-amber-400 text-xl">medication</span>
+                </div>
+                <span class="text-xs font-semibold text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30 px-2 py-1 rounded-lg">Action</span>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-1">3</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Pending Prescriptions</p>
+        </div>
+
+        <!-- This Month Revenue -->
+        <div class="glass rounded-2xl p-6 hover-lift">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 rounded-xl flex items-center justify-center">
+                    <span class="material-symbols-outlined text-purple-600 dark:text-purple-400 text-xl">trending_up</span>
+                </div>
+                <span class="text-xs font-semibold text-purple-600 dark:text-purple-400 bg-purple-100 dark:bg-purple-900/30 px-2 py-1 rounded-lg">+12%</span>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-1">$4,280</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">This Month</p>
+        </div>
+    </div>
+
+    <!-- Today's Schedule -->
+    <div class="glass rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Today's Schedule</h3>
+            <a href="#" class="text-sm text-primary hover:text-primary/80 transition-colors">View All</a>
+        </div>
+        <div class="space-y-4">
+            <!-- Appointment 1 -->
+            <div class="flex items-center gap-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+                <div class="text-center">
+                    <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">9:00 AM</p>
+                </div>
+                <div class="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center">
+                    <span class="material-symbols-outlined text-blue-600 dark:text-blue-400 text-sm">person</span>
+                </div>
+                <div class="flex-1">
+                    <p class="font-medium text-slate-900 dark:text-white">Ahmed Hassan</p>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">Follow-up consultation</p>
+                </div>
+                <span class="px-2 py-1 text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-900/30 rounded-lg">Confirmed</span>
+            </div>
+
+            <!-- Appointment 2 -->
+            <div class="flex items-center gap-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+                <div class="text-center">
+                    <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">10:30 AM</p>
+                </div>
+                <div class="w-10 h-10 bg-emerald-100 dark:bg-emerald-900/30 rounded-full flex items-center justify-center">
+                    <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-sm">person</span>
+                </div>
+                <div class="flex-1">
+                    <p class="font-medium text-slate-900 dark:text-white">Fatima Ali</p>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">Initial consultation</p>
+                </div>
+                <span class="px-2 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg">New Patient</span>
+            </div>
+
+            <!-- Appointment 3 -->
+            <div class="flex items-center gap-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+                <div class="text-center">
+                    <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">2:00 PM</p>
+                </div>
+                <div class="w-10 h-10 bg-purple-100 dark:bg-purple-900/30 rounded-full flex items-center justify-center">
+                    <span class="material-symbols-outlined text-purple-600 dark:text-purple-400 text-sm">person</span>
+                </div>
+                <div class="flex-1">
+                    <p class="font-medium text-slate-900 dark:text-white">Mohamed Ibrahim</p>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">Medical check-up</p>
+                </div>
+                <span class="px-2 py-1 text-xs font-semibold text-purple-600 dark:text-purple-400 bg-purple-100 dark:bg-purple-900/30 rounded-lg">In Progress</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="glass rounded-2xl p-6">
+        <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-6">Quick Actions</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <a href="{% url 'demo:doctor_lab_results' %}" class="flex flex-col items-center gap-3 p-4 rounded-xl glass hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors group">
+                <span class="material-symbols-outlined text-2xl text-slate-600 dark:text-slate-400 group-hover:text-primary transition-colors">science</span>
+                <span class="text-sm font-medium text-slate-700 dark:text-slate-300 text-center">Lab Results</span>
+            </a>
+            
+            <a href="{% url 'demo:doctor_entered_patients' %}" class="flex flex-col items-center gap-3 p-4 rounded-xl glass hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors group">
+                <span class="material-symbols-outlined text-2xl text-slate-600 dark:text-slate-400 group-hover:text-primary transition-colors">people</span>
+                <span class="text-sm font-medium text-slate-700 dark:text-slate-300 text-center">My Patients</span>
+            </a>
+            
+            <button class="flex flex-col items-center gap-3 p-4 rounded-xl glass hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors group">
+                <span class="material-symbols-outlined text-2xl text-slate-600 dark:text-slate-400 group-hover:text-primary transition-colors">medication</span>
+                <span class="text-sm font-medium text-slate-700 dark:text-slate-300 text-center">Prescription</span>
+            </button>
+            
+            <button class="flex flex-col items-center gap-3 p-4 rounded-xl glass hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors group">
+                <span class="material-symbols-outlined text-2xl text-slate-600 dark:text-slate-400 group-hover:text-primary transition-colors">calendar_month</span>
+                <span class="text-sm font-medium text-slate-700 dark:text-slate-300 text-center">Schedule</span>
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}

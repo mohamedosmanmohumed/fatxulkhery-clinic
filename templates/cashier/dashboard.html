@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+
+{% block title %}Cashier Dashboard - {{ clinic.name }}{% endblock %}
+
+{% block page_header %}Cashier Dashboard{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Welcome Section -->
+    <div class="glass rounded-xl border border-slate-200 dark:border-slate-700 p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Welcome, {{ request.user.get_full_name|default:request.user.username }}!</h1>
+                <p class="text-slate-600 dark:text-slate-400 mt-1">Manage payments and track daily revenue</p>
+            </div>
+            <div class="text-right">
+                <p class="text-sm text-slate-500 dark:text-slate-400">Today's Date</p>
+                <p class="text-lg font-semibold text-slate-900 dark:text-white">{% now "F d, Y" %}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <a href="{% url 'demo:payment_create' %}" class="glass rounded-xl border border-slate-200 dark:border-slate-700 p-6 hover:border-primary/50 transition-colors group">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                    <span class="material-symbols-outlined text-primary text-xl">payments</span>
+                </div>
+                <span class="material-symbols-outlined text-slate-400 group-hover:text-primary transition-colors">arrow_forward</span>
+            </div>
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-2">Process Payment</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Create new payment transactions</p>
+        </a>
+
+        <a href="{% url 'demo:payment_list' %}" class="glass rounded-xl border border-slate-200 dark:border-slate-700 p-6 hover:border-primary/50 transition-colors group">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-emerald-500/10 rounded-lg flex items-center justify-center group-hover:bg-emerald-500/20 transition-colors">
+                    <span class="material-symbols-outlined text-emerald-600 text-xl">receipt_long</span>
+                </div>
+                <span class="material-symbols-outlined text-slate-400 group-hover:text-emerald-600 transition-colors">arrow_forward</span>
+            </div>
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-2">Payment History</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">View all payment records</p>
+        </a>
+
+        <a href="{% url 'demo:income_statement' %}" class="glass rounded-xl border border-slate-200 dark:border-slate-700 p-6 hover:border-primary/50 transition-colors group">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-blue-500/10 rounded-lg flex items-center justify-center group-hover:bg-blue-500/20 transition-colors">
+                    <span class="material-symbols-outlined text-blue-600 text-xl">summarize</span>
+                </div>
+                <span class="material-symbols-outlined text-slate-400 group-hover:text-blue-600 transition-colors">arrow_forward</span>
+            </div>
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-2">Income Statement</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">View financial reports</p>
+        </a>
+    </div>
+
+    <!-- Revenue Statistics -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="glass rounded-xl border border-slate-200 dark:border-slate-700 p-6">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-medium text-slate-600 dark:text-slate-400">Today's Revenue</span>
+                <span class="material-symbols-outlined text-emerald-500">trending_up</span>
+            </div>
+            <p class="text-3xl font-bold text-slate-900 dark:text-white">${{ today_revenue|floatformat:2 }}</p>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">{{ today_count }} transactions</p>
+        </div>
+
+        <div class="glass rounded-xl border border-slate-200 dark:border-slate-700 p-6">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-medium text-slate-600 dark:text-slate-400">This Week</span>
+                <span class="material-symbols-outlined text-blue-500">date_range</span>
+            </div>
+            <p class="text-3xl font-bold text-slate-900 dark:text-white">${{ week_revenue|floatformat:2 }}</p>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">{{ week_count }} transactions</p>
+        </div>
+
+        <div class="glass rounded-xl border border-slate-200 dark:border-slate-700 p-6">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-medium text-slate-600 dark:text-slate-400">Total Revenue</span>
+                <span class="material-symbols-outlined text-purple-500">account_balance</span>
+            </div>
+            <p class="text-3xl font-bold text-slate-900 dark:text-white">${{ total_revenue|floatformat:2 }}</p>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">{{ total_count }} total transactions</p>
+        </div>
+    </div>
+
+    <!-- Payment Method Breakdown -->
+    <div class="glass rounded-xl border border-slate-200 dark:border-slate-700 p-6">
+        <h2 class="text-lg font-semibold text-slate-900 dark:text-white mb-4">Today's Payment Methods</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-green-50 dark:bg-green-900/20 rounded-lg p-4 border border-green-200 dark:border-green-800">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium text-green-800 dark:text-green-200">Cash</span>
+                    <span class="material-symbols-outlined text-green-600 text-sm">payments</span>
+                </div>
+                <p class="text-2xl font-bold text-green-900 dark:text-green-100">${{ payment_breakdown.cash|floatformat:2 }}</p>
+            </div>
+
+            <div class="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 border border-blue-200 dark:border-blue-800">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium text-blue-800 dark:text-blue-200">Zaad</span>
+                    <span class="material-symbols-outlined text-blue-600 text-sm">smartphone</span>
+                </div>
+                <p class="text-2xl font-bold text-blue-900 dark:text-blue-100">${{ payment_breakdown.zaad|floatformat:2 }}</p>
+            </div>
+
+            <div class="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-4 border border-purple-200 dark:border-purple-800">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium text-purple-800 dark:text-purple-200">Edahab</span>
+                    <span class="material-symbols-outlined text-purple-600 text-sm">smartphone</span>
+                </div>
+                <p class="text-2xl font-bold text-purple-900 dark:text-purple-100">${{ payment_breakdown.edahab|floatformat:2 }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Payments -->
+    <div class="glass rounded-xl border border-slate-200 dark:border-slate-700 p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Recent Payments</h2>
+            <a href="{% url 'demo:payment_list' %}" class="text-sm text-primary hover:text-primary/80 transition-colors">View All</a>
+        </div>
+        
+        {% if recent_payments %}
+            <div class="space-y-3">
+                {% for payment in recent_payments %}
+                <div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
+                            <span class="material-symbols-outlined text-primary text-sm">receipt</span>
+                        </div>
+                        <div>
+                            <p class="font-medium text-slate-900 dark:text-white">{{ payment.customer_name }}</p>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">{{ payment.invoice_number }}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-semibold text-slate-900 dark:text-white">${{ payment.total_amount|floatformat:2 }}</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">{{ payment.date|date:"M d, Y" }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-8">
+                <span class="material-symbols-outlined text-4xl text-slate-300 dark:text-slate-600 mb-2">no_payments</span>
+                <p class="text-slate-600 dark:text-slate-400">No payments yet today</p>
+                <a href="{% url 'demo:payment_create' %}" class="inline-flex items-center gap-2 mt-4 px-4 py-2 bg-primary text-white font-medium rounded-lg hover:bg-primary/90 transition-colors">
+                    <span class="material-symbols-outlined text-sm">add</span>
+                    Process First Payment
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

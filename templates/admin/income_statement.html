@@ -1,0 +1,547 @@
+{% extends 'base.html' %}
+
+{% block title %}Income Statement - Admin{% endblock %}
+
+{% block page_header %}Income Statement{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header and Filters (Hidden when printing) -->
+    <div class="no-print">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <h2 class="text-xl font-semibold text-slate-900 dark:text-white">Financial Overview</h2>
+                <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Income statement with revenue and expenses analysis</p>
+            </div>
+            <a href="{% url 'demo:expense_list' %}" class="inline-flex items-center px-4 py-2 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors">
+                <span class="material-symbols-outlined text-sm mr-1">receipt_long</span>
+                Manage Expenses
+            </a>
+        </div>
+
+        <!-- Period Filters -->
+        <div class="glass rounded-xl border border-slate-200 dark:border-slate-700 p-4">
+            <div class="flex flex-wrap items-center gap-4">
+                <!-- Date Filter -->
+                <div class="flex items-center gap-2">
+                    <label class="text-sm font-medium text-slate-700 dark:text-slate-300">Period:</label>
+                    <select id="date-filter" onchange="filterStatement()" class="px-3 py-1.5 text-sm border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/50">
+                        <option value="today" {% if current_date_filter == 'today' %}selected{% endif %}>Today</option>
+                        <option value="week" {% if current_date_filter == 'week' %}selected{% endif %}>This Week</option>
+                        <option value="month" {% if current_date_filter == 'month' %}selected{% endif %}>This Month</option>
+                        <option value="custom" {% if current_date_filter == 'custom' %}selected{% endif %}>Custom Range</option>
+                    </select>
+                </div>
+
+                <!-- Custom Date Range -->
+                <div id="custom-date-range" class="flex items-center gap-2 {% if current_date_filter != 'custom' %}hidden{% endif %}">
+                    <input type="date" id="start-date" value="{{ start_date }}" class="px-3 py-1.5 text-sm border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/50">
+                    <span class="text-slate-500 dark:text-slate-400">to</span>
+                    <input type="date" id="end-date" value="{{ end_date }}" class="px-3 py-1.5 text-sm border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/50">
+                    <button onclick="filterStatement()" class="px-3 py-1.5 text-sm bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">
+                        Apply
+                    </button>
+                </div>
+
+                <!-- Period Display -->
+                <div class="ml-auto text-sm text-slate-600 dark:text-slate-400">
+                    {{ period_start|date:"M d, Y" }} - {{ period_end|date:"M d, Y" }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Professional Financial Report -->
+    <div class="bg-white dark:bg-slate-900 rounded-lg shadow-lg border border-slate-200 dark:border-slate-700 p-8">
+        <!-- Report Header -->
+        <div class="text-center mb-8 border-b-2 border-slate-200 dark:border-slate-700 pb-6">
+            <h1 class="text-3xl font-bold text-slate-900 dark:text-white mb-2">INCOME STATEMENT</h1>
+            <p class="text-lg text-slate-600 dark:text-slate-400">For the Period {{ period_start|date:"F d, Y" }} to {{ period_end|date:"F d, Y" }}</p>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">Generated on {% now "F d, Y at h:i A" %}</p>
+        </div>
+
+        <!-- Summary Section -->
+        <div class="mb-8">
+            <table class="w-full">
+                <thead>
+                    <tr class="border-b-2 border-slate-200 dark:border-slate-700">
+                        <th class="text-left py-3 text-sm font-semibold text-slate-700 dark:text-slate-300">DESCRIPTION</th>
+                        <th class="text-right py-3 text-sm font-semibold text-slate-700 dark:text-slate-300">AMOUNT ($)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Revenue Section -->
+                    <tr class="bg-green-50 dark:bg-green-900/20">
+                        <td colspan="2" class="py-3 px-4">
+                            <h3 class="text-lg font-bold text-green-800 dark:text-green-200">REVENUE</h3>
+                        </td>
+                    </tr>
+                    <tr class="border-b border-slate-100 dark:border-slate-700">
+                        <td class="py-2 px-8 text-slate-700 dark:text-slate-300">Cash Payments</td>
+                        <td class="py-2 px-4 text-right font-medium text-slate-900 dark:text-white">${{ payment_breakdown.cash|floatformat:2 }}</td>
+                    </tr>
+                    <tr class="border-b border-slate-100 dark:border-slate-700">
+                        <td class="py-2 px-8 text-slate-700 dark:text-slate-300">Zaad Payments</td>
+                        <td class="py-2 px-4 text-right font-medium text-slate-900 dark:text-white">${{ payment_breakdown.zaad|floatformat:2 }}</td>
+                    </tr>
+                    <tr class="border-b border-slate-100 dark:border-slate-700">
+                        <td class="py-2 px-8 text-slate-700 dark:text-slate-300">Edahab Payments</td>
+                        <td class="py-2 px-4 text-right font-medium text-slate-900 dark:text-white">${{ payment_breakdown.edahab|floatformat:2 }}</td>
+                    </tr>
+                    <tr class="border-b-2 border-slate-200 dark:border-slate-700">
+                        <td class="py-3 px-8 font-bold text-green-800 dark:text-green-200">TOTAL REVENUE</td>
+                        <td class="py-3 px-4 text-right font-bold text-green-800 dark:text-green-200">${{ total_revenue|floatformat:2 }}</td>
+                    </tr>
+
+                    <!-- Expenses Section -->
+                    <tr class="bg-red-50 dark:bg-red-900/20">
+                        <td colspan="2" class="py-3 px-4">
+                            <h3 class="text-lg font-bold text-red-800 dark:text-red-200">EXPENSES</h3>
+                        </td>
+                    </tr>
+                    {% for expense in expenses %}
+                    <tr class="border-b border-slate-100 dark:border-slate-700">
+                        <td class="py-2 px-8 text-slate-700 dark:text-slate-300">{{ expense.expense_name }}</td>
+                        <td class="py-2 px-4 text-right font-medium text-slate-900 dark:text-white">
+                            ${{ expense.amount_usd|default:0|floatformat:2 }}
+                            {% if expense.currency == 'SLSH' %}
+                                <div class="text-xs text-slate-500 dark:text-slate-400">
+                                    SLSH {{ expense.amount|floatformat:2 }} @ 1 USD = {{ expense.usd_to_slsh_rate|default:"-" }} SLSH
+                                </div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr class="border-b border-slate-100 dark:border-slate-700">
+                        <td class="py-2 px-8 text-slate-500 dark:text-slate-400 italic">No expenses recorded for this period</td>
+                        <td class="py-2 px-4 text-right font-medium text-slate-500 dark:text-slate-400">$0.00</td>
+                    </tr>
+                    {% endfor %}
+                    <tr class="border-b-2 border-slate-200 dark:border-slate-700">
+                        <td class="py-3 px-8 font-bold text-red-800 dark:text-red-200">TOTAL EXPENSES</td>
+                        <td class="py-3 px-4 text-right font-bold text-red-800 dark:text-red-200">${{ total_expenses|floatformat:2 }}</td>
+                    </tr>
+
+                    <!-- Net Income Section -->
+                    <tr class="{% if net_income >= 0 %}bg-blue-50 dark:bg-blue-900/20{% else %}bg-red-50 dark:bg-red-900/20{% endif %}">
+                        <td class="py-4 px-8">
+                            <h3 class="text-lg font-bold {% if net_income >= 0 %}text-blue-800 dark:text-blue-200{% else %}text-red-800 dark:text-red-200{% endif %}">
+                                {% if net_income >= 0 %}NET INCOME (PROFIT){% else %}NET LOSS{% endif %}
+                            </h3>
+                        </td>
+                        <td class="py-4 px-4 text-right">
+                            <div class="text-2xl font-bold {% if net_income >= 0 %}text-blue-800 dark:text-blue-200{% else %}text-red-800 dark:text-red-200{% endif %}">
+                                ${{ net_income|floatformat:2 }}
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Financial Summary Cards -->
+        <div class="grid grid-cols-3 gap-6 mb-8">
+            <div class="text-center p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
+                <h4 class="text-sm font-medium text-green-800 dark:text-green-200 mb-1">Total Revenue</h4>
+                <p class="text-2xl font-bold text-green-900 dark:text-green-100">${{ total_revenue|floatformat:2 }}</p>
+            </div>
+            <div class="text-center p-4 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800">
+                <h4 class="text-sm font-medium text-red-800 dark:text-red-200 mb-1">Total Expenses</h4>
+                <p class="text-2xl font-bold text-red-900 dark:text-red-100">${{ total_expenses|floatformat:2 }}</p>
+            </div>
+            <div class="text-center p-4 {% if net_income >= 0 %}bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800{% else %}bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800{% endif %} rounded-lg border">
+                <h4 class="text-sm font-medium {% if net_income >= 0 %}text-blue-800 dark:text-blue-200{% else %}text-red-800 dark:text-red-200{% endif %} mb-1">
+                    {% if net_income >= 0 %}Net Income{% else %}Net Loss{% endif %}
+                </h4>
+                <p class="text-2xl font-bold {% if net_income >= 0 %}text-blue-900 dark:text-blue-100{% else %}text-red-900 dark:text-red-100{% endif %}">
+                    ${{ net_income|floatformat:2 }}
+                </p>
+            </div>
+        </div>
+
+        <!-- Detailed Transactions (Optional for detailed report) -->
+        {% if payments or expenses %}
+        <div class="border-t-2 border-slate-200 dark:border-slate-700 pt-6">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4">Detailed Transactions</h3>
+            
+            {% if payments %}
+            <div class="mb-6">
+                <h4 class="text-md font-medium text-slate-700 dark:text-slate-300 mb-3">Revenue Transactions</h4>
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="border-b border-slate-200 dark:border-slate-700">
+                            <th class="text-left py-2 text-slate-600 dark:text-slate-400">Date</th>
+                            <th class="text-left py-2 text-slate-600 dark:text-slate-400">Invoice</th>
+                            <th class="text-left py-2 text-slate-600 dark:text-slate-400">Customer</th>
+                            <th class="text-right py-2 text-slate-600 dark:text-slate-400">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for payment in payments %}
+                        <tr class="border-b border-slate-100 dark:border-slate-700">
+                            <td class="py-2 text-slate-700 dark:text-slate-300">{{ payment.date|date:"M d, Y" }}</td>
+                            <td class="py-2 text-slate-700 dark:text-slate-300">{{ payment.invoice_number }}</td>
+                            <td class="py-2 text-slate-700 dark:text-slate-300">{{ payment.customer_name }}</td>
+                            <td class="py-2 text-right text-slate-700 dark:text-slate-300">${{ payment.total_amount|floatformat:2 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+
+            {% if expenses %}
+            <div>
+                <h4 class="text-md font-medium text-slate-700 dark:text-slate-300 mb-3">Expense Transactions</h4>
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="border-b border-slate-200 dark:border-slate-700">
+                            <th class="text-left py-2 text-slate-600 dark:text-slate-400">Date</th>
+                            <th class="text-left py-2 text-slate-600 dark:text-slate-400">Expense Name</th>
+                            <th class="text-left py-2 text-slate-600 dark:text-slate-400">Added By</th>
+                            <th class="text-right py-2 text-slate-600 dark:text-slate-400">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for expense in expenses %}
+                        <tr class="border-b border-slate-100 dark:border-slate-700">
+                            <td class="py-2 text-slate-700 dark:text-slate-300">{{ expense.date|date:"M d, Y" }}</td>
+                            <td class="py-2 text-slate-700 dark:text-slate-300">{{ expense.expense_name }}</td>
+                            <td class="py-2 text-slate-700 dark:text-slate-300">
+                                {% if expense.created_by %}
+                                    {{ expense.created_by.get_full_name|default:expense.created_by.username }}
+                                {% else %}
+                                    System
+                                {% endif %}
+                            </td>
+                            <td class="py-2 text-right text-slate-700 dark:text-slate-300">
+                                ${{ expense.amount_usd|default:0|floatformat:2 }}
+                                {% if expense.currency == 'SLSH' %}
+                                    <div class="text-xs text-slate-500 dark:text-slate-400">
+                                        SLSH {{ expense.amount|floatformat:2 }} @ 1 USD = {{ expense.usd_to_slsh_rate|default:"-" }} SLSH
+                                    </div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Footer -->
+        <div class="mt-8 pt-6 border-t-2 border-slate-200 dark:border-slate-700 text-center">
+            <p class="text-sm text-slate-600 dark:text-slate-400">
+                This report was generated automatically by the Clinic Management System<br>
+                For questions about this report, please contact the system administrator.
+            </p>
+        </div>
+    </div>
+
+    <!-- Print Button (Fixed position - Hidden when printing) -->
+    <div class="no-print print-button">
+        <button onclick="printReport()" class="inline-flex items-center px-6 py-3 bg-blue-600 text-white font-bold rounded-full shadow-lg hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/50 transition-all duration-200 transform hover:scale-105">
+            <span class="material-symbols-outlined text-lg mr-2">print</span>
+            Print Report
+        </button>
+    </div>
+
+    <!-- Export Options (Hidden when printing) -->
+    <div class="no-print mt-6">
+        <div class="glass rounded-xl border border-slate-200 dark:border-slate-700 p-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-sm font-medium text-slate-900 dark:text-white">Export Options</h3>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Download financial reports for record keeping</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="printReport()" class="inline-flex items-center px-4 py-2 bg-primary text-white font-medium rounded-lg hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all duration-200">
+                        <span class="material-symbols-outlined text-sm mr-1">print</span>
+                        Print Report
+                    </button>
+                    <a href="{% url 'demo:expense_list' %}" class="inline-flex items-center px-4 py-2 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors">
+                        <span class="material-symbols-outlined text-sm mr-1">receipt_long</span>
+                        Manage Expenses
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function filterStatement() {
+    const dateFilter = document.getElementById('date-filter').value;
+    const customDateRange = document.getElementById('custom-date-range');
+    
+    // Show/hide custom date range
+    if (dateFilter === 'custom') {
+        customDateRange.classList.remove('hidden');
+    } else {
+        customDateRange.classList.add('hidden');
+    }
+    
+    // Build URL
+    let url = new URL(window.location);
+    url.searchParams.set('date', dateFilter);
+    
+    if (dateFilter === 'custom') {
+        const startDate = document.getElementById('start-date').value;
+        const endDate = document.getElementById('end-date').value;
+        if (startDate) url.searchParams.set('start_date', startDate);
+        if (endDate) url.searchParams.set('end_date', endDate);
+    } else {
+        url.searchParams.delete('start_date');
+        url.searchParams.delete('end_date');
+    }
+    
+    window.location.href = url.toString();
+}
+
+function printReport() {
+    // Show print confirmation
+    const confirmPrint = confirm('Are you ready to print the income statement?\n\nThis will open the print dialog with a professional financial report format.');
+    
+    if (confirmPrint) {
+        // Add print-specific class for better printing
+        document.body.classList.add('printing');
+        
+        // Trigger print dialog
+        window.print();
+        
+        // Remove class after printing
+        setTimeout(() => {
+            document.body.classList.remove('printing');
+        }, 100);
+    }
+}
+
+// Handle date filter change
+document.getElementById('date-filter').addEventListener('change', filterStatement);
+
+// Add keyboard shortcut for printing (Ctrl+P)
+document.addEventListener('keydown', function(event) {
+    if (event.ctrlKey && event.key === 'p') {
+        event.preventDefault();
+        printReport();
+    }
+});
+
+// Add print animation
+document.addEventListener('DOMContentLoaded', function() {
+    const printButton = document.querySelector('button[onclick="printReport()"]');
+    if (printButton) {
+        printButton.addEventListener('mouseenter', function() {
+            this.style.transform = 'scale(1.1)';
+        });
+        
+        printButton.addEventListener('mouseleave', function() {
+            this.style.transform = 'scale(1.05)';
+        });
+    }
+});
+</script>
+
+<style>
+/* Print button styles */
+.print-button {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 1000;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7);
+    }
+    70% {
+        box-shadow: 0 0 0 10px rgba(59, 130, 246, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
+    }
+}
+
+/* Print-specific body class */
+body.printing {
+    background: white !important;
+}
+
+body.printing .no-print {
+    display: none !important;
+}
+
+@media print {
+    /* Hide all non-print elements */
+    .no-print {
+        display: none !important;
+    }
+    
+    /* Remove sidebar and navigation */
+    aside {
+        display: none !important;
+    }
+    
+    /* Make main content full width */
+    main.flex-1 {
+        margin-left: 0 !important;
+        max-width: 100% !important;
+    }
+    
+    /* Clean up the report for printing */
+    .bg-white.dark\:bg-slate-900 {
+        background: white !important;
+        color: #111827 !important;
+        box-shadow: none !important;
+        border: 1px solid #e2e8f0 !important;
+    }
+    
+    /* Ensure text is readable in print */
+    .text-slate-900, .dark\:text-white {
+        color: #111827 !important;
+    }
+    
+    .text-slate-700, .dark\:text-slate-300 {
+        color: #374151 !important;
+    }
+    
+    .text-slate-600, .dark\:text-slate-400 {
+        color: #6b7280 !important;
+    }
+    
+    .text-slate-500, .dark\:text-slate-400 {
+        color: #9ca3af !important;
+    }
+    
+    /* Ensure borders are visible */
+    .border-slate-200, .dark\:border-slate-700 {
+        border-color: #e5e7eb !important;
+    }
+    
+    .border-slate-100, .dark\:border-slate-700 {
+        border-color: #f3f4f6 !important;
+    }
+    
+    /* Make sure backgrounds are white */
+    .bg-green-50, .dark\:bg-green-900\/20 {
+        background: #f0fdf4 !important;
+    }
+    
+    .bg-red-50, .dark\:bg-red-900\/20 {
+        background: #fef2f2 !important;
+    }
+    
+    .bg-blue-50, .dark\:bg-blue-900\/20 {
+        background: #eff6ff !important;
+    }
+    
+    /* Ensure fonts are readable */
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        font-size: 12pt;
+        line-height: 1.4;
+        color: #111827;
+    }
+    
+    /* Page setup */
+    @page {
+        size: A4;
+        margin: 1cm;
+    }
+    
+    /* Table improvements for print */
+    table {
+        page-break-inside: auto;
+    }
+    
+    tr {
+        page-break-inside: avoid;
+        page-break-after: auto;
+    }
+    
+    td {
+        page-break-inside: avoid;
+    }
+    
+    /* Header improvements */
+    h1, h2, h3, h4 {
+        page-break-after: avoid;
+        page-break-inside: avoid;
+    }
+    
+    /* Avoid breaking summary cards */
+    .grid {
+        page-break-inside: avoid;
+    }
+    
+    /* Footer improvements */
+    .border-t-2 {
+        page-break-inside: avoid;
+    }
+}
+
+/* Print-specific optimizations */
+@media print {
+    /* Force good contrast */
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+    
+    /* Remove all glass effects */
+    .glass {
+        box-shadow: none !important;
+        background: white !important;
+        border: 1px solid #e2e8f0 !important;
+    }
+    
+    /* Ensure all text is black */
+    * {
+        color: #000 !important;
+    }
+    
+    /* Keep important colors for sections */
+    .text-green-800, .dark\:text-green-200 {
+        color: #166534 !important;
+    }
+    
+    .text-red-800, .dark\:text-red-200 {
+        color: #991b1b !important;
+    }
+    
+    .text-blue-800, .dark\:text-blue-200 {
+        color: #1e40af !important;
+    }
+    
+    /* Background colors for sections */
+    .bg-green-50, .dark\:bg-green-900\/20 {
+        background: #f0fdf4 !important;
+    }
+    
+    .bg-red-50, .dark\:bg-red-900\/20 {
+        background: #fef2f2 !important;
+    }
+    
+    .bg-blue-50, .dark\:bg-blue-900\/20 {
+        background: #eff6ff !important;
+    }
+    
+    /* Border colors */
+    .border-green-200, .dark\:border-green-800 {
+        border-color: #bbf7d0 !important;
+    }
+    
+    .border-red-200, .dark\:border-red-800 {
+        border-color: #fecaca !important;
+    }
+    
+    .border-blue-200, .dark\:border-blue-800 {
+        border-color: #dbeafe !important;
+    }
+}
+</style>
+{% endblock %}

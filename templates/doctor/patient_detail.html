@@ -1,0 +1,500 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ patient.fullname }} - Patient Details{% endblock %}
+
+{% block page_header %}Patient Details{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <!-- Patient Header -->
+    <div class="glass rounded-2xl p-6 mb-6">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                {% if patient.paid_status == 'jawaab' %}
+                <div class="w-16 h-16 bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400 rounded-full flex items-center justify-center font-bold text-xl">
+                    J
+                </div>
+            {% else %}
+                <div class="w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center font-bold text-xl">
+                    {{ patient.queue_number }}
+                </div>
+            {% endif %}
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900 dark:text-white">{{ patient.fullname }}</h1>
+                    <div class="flex items-center gap-4 text-slate-600 dark:text-slate-400 mt-1">
+                        <span>{{ patient.phone }}</span>
+                        {% if patient.age %}
+                            <span>Age: {{ patient.age }}</span>
+                        {% endif %}
+                        {% if patient.paid_status == 'jawaab' %}
+                            <span>Queue #: J (Jawaab)</span>
+                        {% else %}
+                            <span>Queue #: {{ patient.queue_number }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="{% url 'demo:doctor_entered_patients' %}" 
+                   class="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors font-medium">
+                    Back to List
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+        <div class="mb-6">
+            {% for message in messages %}
+                <div class="p-4 rounded-lg mb-3
+                    {% if message.tags == 'success' %}bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400
+                    {% elif message.tags == 'error' %}bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400
+                    {% elif message.tags == 'warning' %}bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400
+                    {% else %}bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Left Column - Forms -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Vitals Form -->
+            <div class="glass rounded-2xl p-6">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="material-symbols-outlined text-2xl text-amber-600 dark:text-amber-400">monitor_heart</span>
+                    <h2 class="text-xl font-semibold text-slate-900 dark:text-white">
+                        {% if vitals %}Update Vitals{% else %}Record Vitals{% endif %}
+                    </h2>
+                </div>
+                
+                <form method="post" action="{% url 'demo:save_patient_vitals' patient.id %}">
+                    {% csrf_token %}
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                Blood Pressure (Systolic)
+                            </label>
+                            {{ vitals_form.blood_pressure_systolic }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                Blood Pressure (Diastolic)
+                            </label>
+                            {{ vitals_form.blood_pressure_diastolic }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                Weight (kg)
+                            </label>
+                            {{ vitals_form.weight }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                Temperature (°C)
+                            </label>
+                            {{ vitals_form.temperature }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                Heart Rate (bpm)
+                            </label>
+                            {{ vitals_form.heart_rate }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                Respiratory Rate
+                            </label>
+                            {{ vitals_form.respiratory_rate }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                Oxygen Saturation (%)
+                            </label>
+                            {{ vitals_form.oxygen_saturation }}
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                Additional Notes
+                            </label>
+                            {{ vitals_form.notes }}
+                        </div>
+                    </div>
+                    <div class="mt-6">
+                        <button type="submit" class="px-6 py-3 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors font-medium">
+                            {% if vitals %}Update Vitals{% else %}Save Vitals{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Lab Request Form -->
+            <div class="glass rounded-2xl p-6">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="material-symbols-outlined text-2xl text-blue-600 dark:text-blue-400">science</span>
+                    <h2 class="text-xl font-semibold text-slate-900 dark:text-white">Create Lab Request</h2>
+                </div>
+                
+                <form method="post" action="{% url 'demo:create_lab_request' patient.id %}">
+                    {% csrf_token %}
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                Lab Tests Required *
+                            </label>
+                            {{ lab_form.test_types }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                Urgency
+                            </label>
+                            {{ lab_form.urgency }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                Clinical Notes
+                            </label>
+                            {{ lab_form.clinical_notes }}
+                        </div>
+                    </div>
+                    <div class="mt-6">
+                        <button type="submit" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                            Create Lab Request
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Doctor Note Form -->
+            <div class="glass rounded-2xl p-6">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="material-symbols-outlined text-2xl text-purple-600 dark:text-purple-400">note</span>
+                    <h2 class="text-xl font-semibold text-slate-900 dark:text-white">Create Doctor Note</h2>
+                </div>
+                
+                <form method="post" action="{% url 'demo:create_doctor_note' patient.id %}">
+                    {% csrf_token %}
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                Chief Complaint *
+                            </label>
+                            {{ note_form.chief_complaint }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                History of Present Illness
+                            </label>
+                            {{ note_form.history_of_present_illness }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                Examination Findings
+                            </label>
+                            {{ note_form.examination_findings }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                Assessment *
+                            </label>
+                            {{ note_form.assessment }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                Treatment Plan *
+                            </label>
+                            {{ note_form.plan }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                Prescription
+                            </label>
+                            {{ note_form.prescription }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                Follow-up Instructions
+                            </label>
+                            {{ note_form.follow_up_instructions }}
+                        </div>
+                        <div class="flex items-center">
+                            {{ note_form.is_confidential }}
+                            <label for="id_is_confidential" class="ml-2 text-sm text-slate-700 dark:text-slate-300">
+                                Mark as confidential note
+                            </label>
+                        </div>
+                    </div>
+                    <div class="mt-6">
+                        <button type="submit" class="px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors font-medium">
+                            Create Doctor Note
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Prescription Form -->
+            <div class="glass rounded-2xl p-6">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="material-symbols-outlined text-2xl text-green-600 dark:text-green-400">medication</span>
+                    <h2 class="text-xl font-semibold text-slate-900 dark:text-white">Quick Prescription</h2>
+                </div>
+                
+                <form method="post" action="{% url 'demo:create_prescription' patient.id %}">
+                    {% csrf_token %}
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                Medications *
+                            </label>
+                            {{ prescription_form.medications }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                Diagnosis *
+                            </label>
+                            {{ prescription_form.diagnosis }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                Special Instructions
+                            </label>
+                            {{ prescription_form.instructions }}
+                        </div>
+                    </div>
+                    <div class="mt-6">
+                        <button type="submit" class="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium">
+                            Create Prescription
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Cardiology Action Form (Only for Cardiologists) -->
+            {% if is_cardiologist %}
+            <div class="glass rounded-2xl p-6">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="material-symbols-outlined text-2xl text-red-600 dark:text-red-400">favorite</span>
+                    <h2 class="text-xl font-semibold text-slate-900 dark:text-white">Cardiology Actions</h2>
+                </div>
+                
+                <form method="post" action="{% url 'demo:create_cardiology_action' patient.id %}">
+                    {% csrf_token %}
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                Action Type *
+                            </label>
+                            {{ cardiology_form.action_type }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                Reason *
+                            </label>
+                            {{ cardiology_form.reason }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                Urgency
+                            </label>
+                            {{ cardiology_form.urgency }}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                Additional Notes
+                            </label>
+                            {{ cardiology_form.notes }}
+                        </div>
+                    </div>
+                    <div class="mt-6">
+                        <button type="submit" class="px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium">
+                            Request Cardiology Action
+                        </button>
+                    </div>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Right Column - History -->
+        <div class="space-y-6">
+            <!-- Current Vitals Display -->
+            {% if vitals %}
+            <div class="glass rounded-2xl p-6">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="material-symbols-outlined text-xl text-amber-600 dark:text-amber-400">monitor_heart</span>
+                    <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Current Vitals</h3>
+                </div>
+                <div class="space-y-3">
+                    {% if vitals.blood_pressure %}
+                    <div class="flex justify-between">
+                        <span class="text-slate-600 dark:text-slate-400">Blood Pressure</span>
+                        <span class="font-medium text-slate-900 dark:text-white">{{ vitals.blood_pressure }}</span>
+                    </div>
+                    {% endif %}
+                    {% if vitals.temperature %}
+                    <div class="flex justify-between">
+                        <span class="text-slate-600 dark:text-slate-400">Temperature</span>
+                        <span class="font-medium text-slate-900 dark:text-white">{{ vitals.temperature }}°C</span>
+                    </div>
+                    {% endif %}
+                    {% if vitals.weight %}
+                    <div class="flex justify-between">
+                        <span class="text-slate-600 dark:text-slate-400">Weight</span>
+                        <span class="font-medium text-slate-900 dark:text-white">{{ vitals.weight }}kg</span>
+                    </div>
+                    {% endif %}
+                    {% if vitals.heart_rate %}
+                    <div class="flex justify-between">
+                        <span class="text-slate-600 dark:text-slate-400">Heart Rate</span>
+                        <span class="font-medium text-slate-900 dark:text-white">{{ vitals.heart_rate }} bpm</span>
+                    </div>
+                    {% endif %}
+                    {% if vitals.respiratory_rate %}
+                    <div class="flex justify-between">
+                        <span class="text-slate-600 dark:text-slate-400">Respiratory Rate</span>
+                        <span class="font-medium text-slate-900 dark:text-white">{{ vitals.respiratory_rate }}</span>
+                    </div>
+                    {% endif %}
+                    {% if vitals.oxygen_saturation %}
+                    <div class="flex justify-between">
+                        <span class="text-slate-600 dark:text-slate-400">Oxygen Saturation</span>
+                        <span class="font-medium text-slate-900 dark:text-white">{{ vitals.oxygen_saturation }}%</span>
+                    </div>
+                    {% endif %}
+                    <div class="text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200 dark:border-slate-700">
+                        Recorded: {{ vitals.recorded_at|date:"H:i" }}
+                        {% if vitals.recorded_by %}by {{ vitals.recorded_by.get_full_name|default:vitals.recorded_by.username }}{% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Lab Requests History -->
+            {% if lab_requests %}
+            <div class="glass rounded-2xl p-6">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="material-symbols-outlined text-xl text-blue-600 dark:text-blue-400">science</span>
+                    <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Lab Requests</h3>
+                </div>
+                <div class="space-y-3">
+                    {% for lab in lab_requests %}
+                    <div class="border-l-4 border-blue-500 pl-4 py-2">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="px-2 py-1 text-xs rounded-full
+                                {% if lab.status == 'pending' %}bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400
+                                {% elif lab.status == 'sent_to_lab' %}bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400
+                                {% elif lab.status == 'completed' %}bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400
+                                {% else %}bg-slate-100 text-slate-700 dark:bg-slate-900/30 dark:text-slate-400{% endif %}">
+                                {{ lab.get_status_display }}
+                            </span>
+                            <span class="text-xs text-slate-500 dark:text-slate-400">{{ lab.created_at|date:"H:i" }}</span>
+                        </div>
+                        <p class="text-sm text-slate-700 dark:text-slate-300 mb-1">{{ lab.test_types|truncatechars:80 }}</p>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs text-slate-500 dark:text-slate-400">{{ lab.get_urgency_display }}</span>
+                            {% if lab.status == 'pending' %}
+                            <form method="post" action="{% url 'demo:send_to_lab' lab.id %}" class="inline">
+                                {% csrf_token %}
+                                <button type="submit" class="text-xs px-2 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
+                                    Send to Lab
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Doctor Notes History -->
+            {% if doctor_notes %}
+            <div class="glass rounded-2xl p-6">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="material-symbols-outlined text-xl text-purple-600 dark:text-purple-400">note</span>
+                    <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Doctor Notes</h3>
+                </div>
+                <div class="space-y-3">
+                    {% for note in doctor_notes %}
+                    <div class="border-l-4 {% if note.is_confidential %}border-red-500{% else %}border-purple-500{% endif %} pl-4 py-2">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs text-slate-500 dark:text-slate-400">{{ note.created_at|date:"H:i" }}</span>
+                            {% if note.is_confidential %}
+                            <span class="text-xs text-red-600 dark:text-red-400">Confidential</span>
+                            {% endif %}
+                        </div>
+                        <p class="text-sm text-slate-700 dark:text-slate-300 mb-1">{{ note.chief_complaint|truncatechars:60 }}</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Assessment: {{ note.assessment|truncatechars:40 }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Prescriptions History -->
+            {% if prescriptions %}
+            <div class="glass rounded-2xl p-6">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="material-symbols-outlined text-xl text-green-600 dark:text-green-400">medication</span>
+                    <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Prescriptions</h3>
+                </div>
+                <div class="space-y-3">
+                    {% for prescription in prescriptions %}
+                    <div class="border-l-4 border-green-500 pl-4 py-2">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs text-slate-500 dark:text-slate-400">{{ prescription.created_at|date:"H:i" }}</span>
+                            {% if prescription.is_active %}
+                            <span class="text-xs text-green-600 dark:text-green-400">Active</span>
+                            {% else %}
+                            <span class="text-xs text-slate-500 dark:text-slate-400">Inactive</span>
+                            {% endif %}
+                        </div>
+                        <p class="text-sm text-slate-700 dark:text-slate-300 mb-1 font-medium">Diagnosis: {{ prescription.diagnosis|truncatechars:50 }}</p>
+                        <p class="text-xs text-slate-600 dark:text-slate-400">{{ prescription.medications|truncatechars:80 }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Cardiology Actions History -->
+            {% if cardiology_actions %}
+            <div class="glass rounded-2xl p-6">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="material-symbols-outlined text-xl text-red-600 dark:text-red-400">favorite</span>
+                    <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Cardiology Actions</h3>
+                </div>
+                <div class="space-y-3">
+                    {% for action in cardiology_actions %}
+                    <div class="border-l-4 border-red-500 pl-4 py-2">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="px-2 py-1 text-xs rounded-full
+                                {% if action.status == 'requested' %}bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400
+                                {% elif action.status == 'scheduled' %}bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400
+                                {% elif action.status == 'in_progress' %}bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400
+                                {% elif action.status == 'completed' %}bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400
+                                {% else %}bg-slate-100 text-slate-700 dark:bg-slate-900/30 dark:text-slate-400{% endif %}">
+                                {{ action.get_status_display }}
+                            </span>
+                            <span class="text-xs text-slate-500 dark:text-slate-400">{{ action.created_at|date:"H:i" }}</span>
+                        </div>
+                        <p class="text-sm text-slate-700 dark:text-slate-300 mb-1">
+                            <span class="font-medium">{{ action.get_action_type_display }}</span>
+                            {% if action.get_urgency_display != 'Routine' %}
+                            <span class="ml-2 text-xs px-2 py-1 bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 rounded-full">
+                                {{ action.get_urgency_display }}
+                            </span>
+                            {% endif %}
+                        </p>
+                        <p class="text-xs text-slate-600 dark:text-slate-400">{{ action.reason|truncatechars:60 }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+
+{% block title %}Specializations - Developer Dashboard{% endblock %}
+
+{% block page_header %}Manage Specializations{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="glass rounded-2xl p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-2">
+                    Medical Specializations
+                </h2>
+                <p class="text-slate-600 dark:text-slate-400">
+                    Manage medical specializations for doctors
+                </p>
+            </div>
+            <a href="{% url 'demo:developer_dashboard' %}" class="flex items-center gap-2 px-4 py-2 rounded-lg glass hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                <span class="material-symbols-outlined">arrow_back</span>
+                <span class="font-medium">Back</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Add Specialization Form -->
+        <div class="lg:col-span-1">
+            <div class="glass rounded-2xl p-6">
+                <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">add_circle</span>
+                    Add Specialization
+                </h3>
+                
+                <form method="post" class="space-y-4">
+                    {% csrf_token %}
+                    
+                    <!-- Name -->
+                    <div>
+                        <label for="{{ form.name.id_for_label }}" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-widerst mb-2">
+                            Specialization Name <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.name }}
+                        {% if form.name.errors %}
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.name.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Description -->
+                    <div>
+                        <label for="{{ form.description.id_for_label }}" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-widerst mb-2">
+                            Description
+                        </label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.description.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn-hover w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-primary to-indigo-600 text-white font-semibold rounded-xl hover:from-primary/90 hover:to-indigo-600/90 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all duration-200">
+                        <span class="material-symbols-outlined">add</span>
+                        <span>Add Specialization</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Specializations List -->
+        <div class="lg:col-span-2">
+            <div class="glass rounded-2xl p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-lg font-semibold text-slate-900 dark:text-white">
+                        Existing Specializations
+                    </h3>
+                    <span class="text-sm text-slate-600 dark:text-slate-400">
+                        {{ specializations.count }} total
+                    </span>
+                </div>
+                
+                <div class="space-y-3">
+                    {% for specialization in specializations %}
+                        <div class="glass rounded-xl p-4 border border-slate-200/50 dark:border-slate-700/50 hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors">
+                            <div class="flex items-start justify-between">
+                                <div class="flex-1">
+                                    <h4 class="font-semibold text-slate-900 dark:text-white mb-1">
+                                        {{ specialization.name }}
+                                    </h4>
+                                    {% if specialization.description %}
+                                        <p class="text-sm text-slate-600 dark:text-slate-400">
+                                            {{ specialization.description }}
+                                        </p>
+                                    {% endif %}
+                                    <p class="text-xs text-slate-500 dark:text-slate-500 mt-2">
+                                        Created {{ specialization.created_at|date:"M d, Y" }}
+                                    </p>
+                                </div>
+                                
+                                <div class="flex items-center gap-2 ml-4">
+                                    <button class="flex items-center gap-1 px-2 py-1 text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">
+                                        <span class="material-symbols-outlined text-xs">edit</span>
+                                        Edit
+                                    </button>
+                                    <button class="flex items-center gap-1 px-2 py-1 text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors">
+                                        <span class="material-symbols-outlined text-xs">delete</span>
+                                        Delete
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="text-center py-12">
+                            <span class="material-symbols-outlined text-4xl text-slate-300 dark:text-slate-600 mb-2">category</span>
+                            <p class="text-slate-600 dark:text-slate-400">No specializations found</p>
+                            <p class="text-sm text-slate-500 dark:text-slate-500">Add your first medical specialization</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Common Specializations -->
+    <div class="glass rounded-2xl p-6">
+        <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4">
+            Common Medical Specializations
+        </h3>
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+            <button onclick="quickAddSpecialization('General Medicine')" class="glass rounded-lg p-3 text-left hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors group">
+                <span class="material-symbols-outlined text-primary text-lg mb-1">medical_services</span>
+                <p class="text-sm font-medium text-slate-700 dark:text-slate-300">General Medicine</p>
+            </button>
+            
+            <button onclick="quickAddSpecialization('Cardiology')" class="glass rounded-lg p-3 text-left hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors group">
+                <span class="material-symbols-outlined text-primary text-lg mb-1">favorite</span>
+                <p class="text-sm font-medium text-slate-700 dark:text-slate-300">Cardiology</p>
+            </button>
+            
+            <button onclick="quickAddSpecialization('Pediatrics')" class="glass rounded-lg p-3 text-left hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors group">
+                <span class="material-symbols-outlined text-primary text-lg mb-1">child_care</span>
+                <p class="text-sm font-medium text-slate-700 dark:text-slate-300">Pediatrics</p>
+            </button>
+            
+            <button onclick="quickAddSpecialization('Dermatology')" class="glass rounded-lg p-3 text-left hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors group">
+                <span class="material-symbols-outlined text-primary text-lg mb-1">face</span>
+                <p class="text-sm font-medium text-slate-700 dark:text-slate-300">Dermatology</p>
+            </button>
+            
+            <button onclick="quickAddSpecialization('Orthopedics')" class="glass rounded-lg p-3 text-left hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors group">
+                <span class="material-symbols-outlined text-primary text-lg mb-1">accessibility_new</span>
+                <p class="text-sm font-medium text-slate-700 dark:text-slate-300">Orthopedics</p>
+            </button>
+            
+            <button onclick="quickAddSpecialization('Neurology')" class="glass rounded-lg p-3 text-left hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors group">
+                <span class="material-symbols-outlined text-primary text-lg mb-1">psychology</span>
+                <p class="text-sm font-medium text-slate-700 dark:text-slate-300">Neurology</p>
+            </button>
+            
+            <button onclick="quickAddSpecialization('Gynecology')" class="glass rounded-lg p-3 text-left hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors group">
+                <span class="material-symbols-outlined text-primary text-lg mb-1">pregnant_woman</span>
+                <p class="text-sm font-medium text-slate-700 dark:text-slate-300">Gynecology</p>
+            </button>
+            
+            <button onclick="quickAddSpecialization('Ophthalmology')" class="glass rounded-lg p-3 text-left hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors group">
+                <span class="material-symbols-outlined text-primary text-lg mb-1">visibility</span>
+                <p class="text-sm font-medium text-slate-700 dark:text-slate-300">Ophthalmology</p>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function quickAddSpecialization(name) {
+        const nameField = document.getElementById('{{ form.name.id_for_label }}');
+        nameField.value = name;
+        nameField.focus();
+        
+        // Scroll to form
+        nameField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        
+        // Add highlight effect
+        nameField.classList.add('ring-2', 'ring-primary', 'ring-offset-2');
+        setTimeout(() => {
+            nameField.classList.remove('ring-2', 'ring-primary', 'ring-offset-2');
+        }, 1000);
+    }
+    
+    // Form validation
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const name = document.getElementById('{{ form.name.id_for_label }}').value.trim();
+        
+        if (!name) {
+            e.preventDefault();
+            showError('Specialization name is required');
+            return;
+        }
+        
+        // Check for duplicates
+        const existingNames = Array.from(document.querySelectorAll('.specialization-name')).map(el => el.textContent.trim());
+        if (existingNames.includes(name)) {
+            e.preventDefault();
+            showError('This specialization already exists');
+            return;
+        }
+    });
+    
+    function showError(message) {
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'message-enter glass rounded-xl p-4 shadow-lg border bg-red-500/10 border-red-200 text-red-800 dark:bg-red-500/20 dark:border-red-800 dark:text-red-200 mb-4';
+        errorDiv.innerHTML = `
+            <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-lg">error</span>
+                <p class="text-sm font-medium">${message}</p>
+            </div>
+        `;
+        
+        const form = document.querySelector('form');
+        form.parentNode.insertBefore(errorDiv, form);
+        
+        setTimeout(() => {
+            errorDiv.style.animation = 'slideUp 0.3s ease-out reverse';
+            setTimeout(() => errorDiv.remove(), 300);
+        }, 3000);
+    }
+</script>
+{% endblock %}

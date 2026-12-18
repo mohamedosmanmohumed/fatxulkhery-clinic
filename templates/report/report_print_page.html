@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Print Report{% endblock %}
+{% block page_header %}Print Report{% endblock %}
+{% block content %}
+<div class="space-y-4">
+  <div class="glass rounded-2xl p-4 flex flex-wrap items-center gap-3">
+    <span class="text-slate-700 dark:text-slate-300 text-sm">
+      Report for <strong>{{ r.patient_name }}</strong> is ready.
+    </span>
+    <button type="button" id="printBtn" class="btn-hover px-4 py-2 rounded-lg text-sm font-medium">
+      Print
+    </button>
+    <a href="{{ pdf_url }}" target="_blank" class="glass px-4 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+      Open PDF
+    </a>
+    <a href="{% url 'demo:report_list' %}" class="glass px-4 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+      Back to Reports
+    </a>
+  </div>
+
+  <div class="glass rounded-2xl overflow-hidden" style="height: calc(100vh - 220px); min-height: 560px;">
+    <iframe id="pdfFrame" src="{{ pdf_url }}" class="w-full h-full border-0"></iframe>
+  </div>
+</div>
+
+<script nonce="{{ request.csp_nonce }}">
+(function() {
+  const frame = document.getElementById('pdfFrame');
+  const printBtn = document.getElementById('printBtn');
+
+  function triggerPrint() {
+    try {
+      frame.contentWindow.focus();
+      frame.contentWindow.print();
+    } catch (e) {
+      window.print();
+    }
+  }
+
+  if (printBtn) {
+    printBtn.addEventListener('click', triggerPrint);
+  }
+
+  if (frame) {
+    frame.addEventListener('load', function() {
+      // Auto-print once after redirect from Save.
+      triggerPrint();
+    });
+  }
+})();
+</script>
+{% endblock %}

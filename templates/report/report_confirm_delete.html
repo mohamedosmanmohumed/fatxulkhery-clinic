@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Delete Report{% endblock %}
+{% block page_header %}Delete Report{% endblock %}
+{% block content %}
+<div class="glass rounded-2xl p-6 border-l-4 border-red-500">
+  <div class="flex">
+    <div class="flex-shrink-0">
+      <span class="material-symbols-outlined text-red-500 text-2xl">warning</span>
+    </div>
+    <div class="ml-3">
+      <h3 class="text-lg font-medium text-red-800 dark:text-red-200">Delete Report</h3>
+      <div class="mt-2 text-red-700 dark:text-red-300">
+        Are you sure you want to delete the report for <strong>{{ r.patient_name }}</strong> ({{ r.reg_no }})?
+      </div>
+    </div>
+  </div>
+</div>
+
+<form method="post" class="mt-6">
+  {% csrf_token %}
+  <div class="flex gap-3">
+    <button class="btn-hover px-4 py-2 rounded-lg text-sm font-medium" type="submit">Yes, delete</button>
+    <a href="{% url 'demo:report_detail' r.pk %}" class="glass px-4 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Cancel</a>
+  </div>
+</form>
+{% endblock %}

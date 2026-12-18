@@ -1,0 +1,263 @@
+{% extends 'base.html' %}
+
+{% block title %}Reception Dashboard{% endblock %}
+
+{% block page_header %}Reception Dashboard{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <!-- Welcome Section -->
+    <div class="glass rounded-2xl p-6 shadow-lg mb-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-900 dark:text-white mb-2">
+                    Welcome to Reception Dashboard
+                </h1>
+                <p class="text-slate-600 dark:text-slate-400">Manage patient registrations and queue efficiently</p>
+            </div>
+            <div class="text-right">
+                <p class="text-sm text-slate-600 dark:text-slate-400">Today's Date</p>
+                <p class="text-xl font-semibold text-slate-900 dark:text-white">{{ today|date:"F d, Y" }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+        <div class="glass rounded-xl p-4 border border-slate-200 dark:border-slate-700 hover-lift">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">Total Today</p>
+                    <p class="text-2xl font-bold text-slate-900 dark:text-white">{{ stats.total_today }}</p>
+                </div>
+                <span class="material-symbols-outlined text-3xl text-blue-500">people</span>
+            </div>
+        </div>
+        
+        <div class="glass rounded-xl p-4 border border-slate-200 dark:border-slate-700 hover-lift">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">Waiting</p>
+                    <p class="text-2xl font-bold text-amber-600 dark:text-amber-400">{{ stats.waiting_today }}</p>
+                </div>
+                <span class="material-symbols-outlined text-3xl text-amber-500">hourglass_top</span>
+            </div>
+        </div>
+        
+        <div class="glass rounded-xl p-4 border border-slate-200 dark:border-slate-700 hover-lift">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">Entered</p>
+                    <p class="text-2xl font-bold text-green-600 dark:text-green-400">{{ stats.entered_today }}</p>
+                </div>
+                <span class="material-symbols-outlined text-3xl text-green-500">check_circle</span>
+            </div>
+        </div>
+        
+        <div class="glass rounded-xl p-4 border border-slate-200 dark:border-slate-700 hover-lift">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">Paid</p>
+                    <p class="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{{ stats.paid_today }}</p>
+                </div>
+                <span class="material-symbols-outlined text-3xl text-emerald-500">payments</span>
+            </div>
+        </div>
+        
+        <div class="glass rounded-xl p-4 border border-slate-200 dark:border-slate-700 hover-lift">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">Not Paid</p>
+                    <p class="text-2xl font-bold text-red-600 dark:text-red-400">{{ stats.not_paid_today }}</p>
+                </div>
+                <span class="material-symbols-outlined text-3xl text-red-500">money_off</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+        <!-- Register New Patient -->
+        <div class="glass rounded-xl p-6 border border-slate-200 dark:border-slate-700 hover-lift">
+            <div class="flex items-center mb-4">
+                <span class="material-symbols-outlined text-3xl text-primary mr-3">person_add</span>
+                <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Register New Patient</h3>
+            </div>
+            <p class="text-slate-600 dark:text-slate-400 mb-4">Quickly register a new patient and assign them a queue number</p>
+            <a href="{% url 'demo:patient_register' %}" class="w-full inline-flex items-center justify-center bg-gradient-to-r from-primary to-indigo-600 text-white font-semibold py-3 px-4 rounded-xl hover:from-primary/90 hover:to-indigo-600/90 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all duration-200 transform hover:-translate-y-0.5 text-center">
+                <span class="flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined">add_circle</span>
+                    Register Patient
+                </span>
+            </a>
+        </div>
+
+        <!-- View Patient Queue -->
+        <div class="glass rounded-xl p-6 border border-slate-200 dark:border-slate-700 hover-lift">
+            <div class="flex items-center mb-4">
+                <span class="material-symbols-outlined text-3xl text-amber-500 mr-3">format_list_numbered</span>
+                <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Patient Queue</h3>
+            </div>
+            <p class="text-slate-600 dark:text-slate-400 mb-4">View and manage the patient queue with FIFO ordering</p>
+            <a href="{% url 'demo:patient_list' %}" class="w-full inline-flex items-center justify-center bg-gradient-to-r from-amber-500 to-orange-600 text-white font-semibold py-3 px-4 rounded-xl hover:from-amber-500/90 hover:to-orange-600/90 focus:outline-none focus:ring-2 focus:ring-amber-500/50 transition-all duration-200 transform hover:-translate-y-0.5 text-center">
+                <span class="flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined">visibility</span>
+                    View Queue
+                </span>
+            </a>
+        </div>
+
+        <!-- Today's Summary -->
+        <div class="glass rounded-xl p-6 border border-slate-200 dark:border-slate-700 hover-lift">
+            <div class="flex items-center mb-4">
+                <span class="material-symbols-outlined text-3xl text-green-500 mr-3">summarize</span>
+                <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Today's Summary</h3>
+            </div>
+            <div class="space-y-2 mb-4">
+                <div class="flex justify-between text-sm">
+                    <span class="text-slate-600 dark:text-slate-400">Total Registered:</span>
+                    <span class="font-semibold text-slate-900 dark:text-white">{{ stats.total_today }}</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-slate-600 dark:text-slate-400">Currently Waiting:</span>
+                    <span class="font-semibold text-amber-600 dark:text-amber-400">{{ stats.waiting_today }}</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-slate-600 dark:text-slate-400">Already Entered:</span>
+                    <span class="font-semibold text-green-600 dark:text-green-400">{{ stats.entered_today }}</span>
+                </div>
+            </div>
+            <div class="text-center">
+                <span class="text-xs text-slate-500 dark:text-slate-400">
+                    {% if stats.waiting_today == 0 %}
+                        All patients have been seen today!
+                    {% else %}
+                        {{ stats.waiting_today }} patients waiting
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Today's Queue & Recent Patients -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Today's Queue -->
+        <div class="glass rounded-2xl shadow-lg overflow-hidden">
+            <div class="p-6 border-b border-slate-200 dark:border-slate-700">
+                <h2 class="text-xl font-semibold text-slate-900 dark:text-white">
+                    <span class="material-symbols-outlined text-xl align-middle mr-2">today</span>
+                    Today's Queue
+                </h2>
+            </div>
+            <div class="p-6">
+                {% if today_queue %}
+                    <div class="space-y-3">
+                        {% for patient in today_queue %}
+                        <div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                            <div class="flex items-center gap-3">
+                                <span class="inline-flex items-center justify-center w-8 h-8 bg-primary/10 text-primary rounded-full font-semibold text-sm">
+                                    {{ patient.queue_number }}
+                                </span>
+                                <div>
+                                    <p class="font-medium text-slate-900 dark:text-white">{{ patient.fullname }}</p>
+                                    <p class="text-sm text-slate-600 dark:text-slate-400">{{ patient.phone }}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                {% if patient.paid_status == 'paid' %}
+                                    <span class="text-emerald-600 dark:text-emerald-400" title="Paid">
+                                        <span class="material-symbols-outlined text-sm">payments</span>
+                                    </span>
+                                {% else %}
+                                    <span class="text-red-600 dark:text-red-400" title="Not Paid">
+                                        <span class="material-symbols-outlined text-sm">money_off</span>
+                                    </span>
+                                {% endif %}
+                                {% if patient.entered_status == 'waiting' %}
+                                    <span class="text-amber-600 dark:text-amber-400" title="Waiting">
+                                        <span class="material-symbols-outlined text-sm">hourglass_top</span>
+                                    </span>
+                                {% else %}
+                                    <span class="text-green-600 dark:text-green-400" title="Entered">
+                                        <span class="material-symbols-outlined text-sm">check_circle</span>
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% if stats.waiting_today > 10 %}
+                    <div class="mt-4 text-center">
+                        <a href="{% url 'demo:patient_list' %}" class="text-primary hover:text-primary/80 font-medium text-sm">
+                            View all {{ stats.total_today }} patients in queue
+                        </a>
+                    </div>
+                    {% endif %}
+                {% else %}
+                    <div class="text-center py-8">
+                        <span class="material-symbols-outlined text-4xl text-slate-400 mb-2">person_off</span>
+                        <p class="text-slate-600 dark:text-slate-400">No patients in queue today</p>
+                        <a href="{% url 'demo:patient_register' %}" class="mt-4 text-primary hover:text-primary/80 font-medium">
+                            Register first patient
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Recent Patients -->
+        <div class="glass rounded-2xl shadow-lg overflow-hidden">
+            <div class="p-6 border-b border-slate-200 dark:border-slate-700">
+                <h2 class="text-xl font-semibold text-slate-900 dark:text-white">
+                    <span class="material-symbols-outlined text-xl align-middle mr-2">history</span>
+                    Recent Patients
+                </h2>
+            </div>
+            <div class="p-6">
+                {% if recent_patients %}
+                    <div class="space-y-3">
+                        {% for patient in recent_patients %}
+                        <div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                            <div class="flex items-center gap-3">
+                                <div>
+                                    <p class="font-medium text-slate-900 dark:text-white">{{ patient.fullname }}</p>
+                                    <p class="text-sm text-slate-600 dark:text-slate-400">
+                                        {{ patient.date|date:"M d" }} - #{{ patient.queue_number }}
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                {% if patient.paid_status == 'paid' %}
+                                    <span class="text-emerald-600 dark:text-emerald-400" title="Paid">
+                                        <span class="material-symbols-outlined text-sm">payments</span>
+                                    </span>
+                                {% else %}
+                                    <span class="text-red-600 dark:text-red-400" title="Not Paid">
+                                        <span class="material-symbols-outlined text-sm">money_off</span>
+                                    </span>
+                                {% endif %}
+                                {% if patient.entered_status == 'entered' %}
+                                    <span class="text-green-600 dark:text-green-400" title="Entered">
+                                        <span class="material-symbols-outlined text-sm">check_circle</span>
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="mt-4 text-center">
+                        <a href="{% url 'demo:patient_list' %}?date=week" class="text-primary hover:text-primary/80 font-medium text-sm">
+                            View all recent patients
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="text-center py-8">
+                        <span class="material-symbols-outlined text-4xl text-slate-400 mb-2">history</span>
+                        <p class="text-slate-600 dark:text-slate-400">No recent patients</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

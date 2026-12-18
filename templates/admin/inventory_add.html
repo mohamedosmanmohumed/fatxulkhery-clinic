@@ -1,0 +1,391 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Add Inventory Item{% endblock %}
+
+{% block page_header %}Add Inventory Item{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <!-- Header -->
+    <div class="mb-6">
+        <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Add New Inventory Item</h1>
+        <p class="text-slate-600 dark:text-slate-400 mt-1">Enter the details for the new inventory item</p>
+    </div>
+
+    <!-- Form -->
+    <div class="glass rounded-xl p-6">
+        <form method="post" enctype="multipart/form-data" class="space-y-6">
+            {% csrf_token %}
+            
+            <!-- Item Name -->
+            <div>
+                <label for="{{ form.name.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                    Item Name <span class="text-red-500">*</span>
+                </label>
+                {{ form.name }}
+                {% if form.name.errors %}
+                    <div class="mt-1 text-sm text-red-600 dark:text-red-400">
+                        {% for error in form.name.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Unit Type -->
+            <div>
+                <label for="{{ form.unit_type.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                    Unit Type <span class="text-red-500">*</span>
+                </label>
+                {{ form.unit_type }}
+                {% if form.unit_type.errors %}
+                    <div class="mt-1 text-sm text-red-600 dark:text-red-400">
+                        {% for error in form.unit_type.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                    Select how this item is tracked in inventory
+                </p>
+            </div>
+
+            <!-- Dynamic Fields Container -->
+            <div id="inventory-fields">
+                <!-- Regular Quantity (for non-unit types) -->
+                <div id="regular-quantity-field" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="{{ form.quantity.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                            Quantity <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.quantity }}
+                        {% if form.quantity.errors %}
+                            <div class="mt-1 text-sm text-red-600 dark:text-red-400">
+                                {% for error in form.quantity.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            Number of items (boxes, bottles, vials, etc.)
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Selling / Unit Price (single shared field) -->
+                <div id="selling-price-field">
+                    <label id="selling-price-label" for="{{ form.selling_price.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                        Selling Price <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.selling_price }}
+                    {% if form.selling_price.errors %}
+                        <div class="mt-1 text-sm text-red-600 dark:text-red-400">
+                            {% for error in form.selling_price.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    <p id="selling-price-help" class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                        Selling price for this item
+                    </p>
+                </div>
+
+                <!-- Unit Type Fields (for tablets/capsules) -->
+                <div id="unit-type-fields" class="space-y-6" style="display: none;">
+                    <!-- Units Per Box -->
+                    <div>
+                        <label for="{{ form.units_per_box.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                            Units Per Box <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.units_per_box }}
+                        {% if form.units_per_box.errors %}
+                            <div class="mt-1 text-sm text-red-600 dark:text-red-400">
+                                {% for error in form.units_per_box.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            Number of tablets/capsules in one box (e.g., 100, 24, 50)
+                        </p>
+                    </div>
+
+                    <!-- Box and Unit Quantities -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="{{ form.box_quantity.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                Number of Boxes
+                            </label>
+                            {{ form.box_quantity }}
+                            {% if form.box_quantity.errors %}
+                                <div class="mt-1 text-sm text-red-600 dark:text-red-400">
+                                    {% for error in form.box_quantity.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                                Full, unopened boxes in stock
+                            </p>
+                        </div>
+
+                        <div>
+                            <label for="{{ form.unit_quantity.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                Individual Units
+                            </label>
+                            {{ form.unit_quantity }}
+                            {% if form.unit_quantity.errors %}
+                                <div class="mt-1 text-sm text-red-600 dark:text-red-400">
+                                    {% for error in form.unit_quantity.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                                Loose tablets/capsules (from opened boxes)
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Sell By Unit and Pricing -->
+                    <div class="space-y-6">
+                        <div class="flex items-center space-x-3">
+                            {{ form.sell_by_unit }}
+                            <label for="{{ form.sell_by_unit.id_for_label }}" class="text-sm font-medium text-slate-700 dark:text-slate-300">
+                                Allow selling individual units
+                            </label>
+                            {% if form.sell_by_unit.errors %}
+                                <div class="text-sm text-red-600 dark:text-red-400">
+                                    {% for error in form.sell_by_unit.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Pricing Fields -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- JS will move #selling-price-field here when unit_type=unit -->
+                            <div id="unit-price-slot"></div>
+                            <div>
+                                <label id="box-price-label" for="{{ form.box_price.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                    Box Price
+                                </label>
+                                {{ form.box_price }}
+                                {% if form.box_price.errors %}
+                                    <div class="mt-1 text-sm text-red-600 dark:text-red-400">
+                                        {% for error in form.box_price.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                                    Price for full box (when not selling individual units)
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Pricing Guide -->
+                        <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4">
+                            <div class="flex items-start gap-3">
+                                <span class="material-symbols-outlined text-blue-600 dark:text-blue-400 mt-0.5">info</span>
+                                <div>
+                                    <h4 class="text-sm font-medium text-blue-800 dark:text-blue-200">Pricing Requirements:</h4>
+                                    <ul class="mt-2 text-sm text-blue-700 dark:text-blue-300 list-disc list-inside space-y-1">
+                                        <li><strong>✅ Allow Individual Units</strong>: Unit Price is REQUIRED, Box Price is optional</li>
+                                        <li><strong>❌ Box-Only Sales</strong>: Box Price is REQUIRED, Unit Price is optional</li>
+                                        <li><strong>Unit Price</strong>: Price per individual capsule/tablet</li>
+                                        <li><strong>Box Price</strong>: Price for full box (when selling boxes only)</li>
+                                        <li>Fields marked with * are required based on your selection</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cost Price (Optional) -->
+            <div>
+                <label for="{{ form.cost_price.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                    Cost Price <span class="text-slate-400">(Optional)</span>
+                </label>
+                {{ form.cost_price }}
+                {% if form.cost_price.errors %}
+                    <div class="mt-1 text-sm text-red-600 dark:text-red-400">
+                        {% for error in form.cost_price.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                    Internal cost price for accounting purposes
+                </p>
+            </div>
+
+            <!-- Production and Expiry Dates -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="{{ form.production_date.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                        Production Date <span class="text-slate-400">(Optional)</span>
+                    </label>
+                    {{ form.production_date }}
+                    {% if form.production_date.errors %}
+                        <div class="mt-1 text-sm text-red-600 dark:text-red-400">
+                            {% for error in form.production_date.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ form.expire_date.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                        Expiration Date <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.expire_date }}
+                    {% if form.expire_date.errors %}
+                        <div class="mt-1 text-sm text-red-600 dark:text-red-400">
+                            {% for error in form.expire_date.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                        All items must have an expiration date for tracking purposes
+                    </p>
+                </div>
+            </div>
+
+            <!-- Thumbnail Image -->
+            <div>
+                <label for="{{ form.thumbnail.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                    Thumbnail Image <span class="text-slate-400">(Optional)</span>
+                </label>
+                {{ form.thumbnail }}
+                {% if form.thumbnail.errors %}
+                    <div class="mt-1 text-sm text-red-600 dark:text-red-400">
+                        {% for error in form.thumbnail.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                    Upload an image of the item (JPG, PNG, GIF, or WebP, max 5MB)
+                </p>
+            </div>
+
+            <!-- Form Errors -->
+            {% if form.non_field_errors %}
+                <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4">
+                    <div class="flex items-start gap-3">
+                        <span class="material-symbols-outlined text-red-600 dark:text-red-400 mt-0.5">error</span>
+                        <div>
+                            <h4 class="text-sm font-medium text-red-800 dark:text-red-200">Please fix the following errors:</h4>
+                            <ul class="mt-2 text-sm text-red-700 dark:text-red-300 list-disc list-inside">
+                                {% for error in form.non_field_errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Actions -->
+            <div class="flex items-center justify-between pt-6 border-t border-slate-200 dark:border-slate-700">
+                <a href="{% url 'demo:inventory_list' %}" 
+                   class="px-6 py-3 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors font-medium">
+                    Cancel
+                </a>
+                <div class="flex gap-3">
+                    <button type="submit" 
+                            class="btn-hover px-6 py-3 rounded-xl text-white font-medium">
+                        Add Item
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const unitTypeSelect = document.getElementById('{{ form.unit_type.id_for_label }}');
+    const regularQuantityField = document.getElementById('regular-quantity-field');
+    const unitTypeFields = document.getElementById('unit-type-fields');
+    const unitPriceSlot = document.getElementById('unit-price-slot');
+    const sellingPriceField = document.getElementById('selling-price-field');
+    const sellByUnitCheckbox = document.getElementById('{{ form.sell_by_unit.id_for_label }}');
+    const unitPriceField = document.getElementById('{{ form.selling_price.id_for_label }}');
+    const boxPriceField = document.getElementById('{{ form.box_price.id_for_label }}');
+    const unitPriceLabel = document.getElementById('selling-price-label');
+    const boxPriceLabel = document.getElementById('box-price-label');
+    const unitPriceHelp = document.getElementById('selling-price-help');
+    
+    function toggleFields() {
+        const unitType = unitTypeSelect.value;
+        
+        if (unitType === 'unit') {
+            regularQuantityField.style.display = 'none';
+            unitTypeFields.style.display = 'block';
+            // Move selling_price block next to box_price in the unit section.
+            unitPriceSlot.appendChild(sellingPriceField);
+        } else {
+            regularQuantityField.style.display = 'block';
+            unitTypeFields.style.display = 'none';
+            // Move selling_price block next to quantity in the non-unit section.
+            regularQuantityField.appendChild(sellingPriceField);
+        }
+    }
+    
+    function updatePricingRequirements() {
+        const isUnitType = unitTypeSelect.value === 'unit';
+
+        if (!isUnitType) {
+            // Non-unit tracked items always require selling_price; box_price is irrelevant/hidden.
+            unitPriceLabel.innerHTML = 'Selling Price <span class="text-red-500">*</span>';
+            unitPriceHelp.textContent = 'Selling price for this item';
+            unitPriceField.required = true;
+
+            boxPriceField.required = false;
+            boxPriceField.disabled = true;
+            boxPriceLabel.innerHTML = 'Box Price <span class="text-slate-400">(Optional)</span>';
+            return;
+        }
+
+        // Unit-type tracked items: required/optional depends on "sell by unit".
+        boxPriceField.disabled = false;
+
+        if (sellByUnitCheckbox.checked) {
+            unitPriceLabel.innerHTML = 'Unit Price <span class="text-red-500">*</span>';
+            unitPriceHelp.textContent = 'Price per individual capsule/tablet';
+            unitPriceField.required = true;
+
+            boxPriceLabel.innerHTML = 'Box Price <span class="text-slate-400">(Optional)</span>';
+            boxPriceField.required = false;
+        } else {
+            unitPriceLabel.innerHTML = 'Unit Price <span class="text-slate-400">(Optional)</span>';
+            unitPriceHelp.textContent = 'Price per individual capsule/tablet';
+            unitPriceField.required = false;
+
+            boxPriceLabel.innerHTML = 'Box Price <span class="text-red-500">*</span>';
+            boxPriceField.required = true;
+        }
+    }
+    
+    // Initial toggle
+    toggleFields();
+    
+    updatePricingRequirements();
+    
+    // Toggle on change
+    unitTypeSelect.addEventListener('change', function() {
+        toggleFields();
+        updatePricingRequirements();
+    });
+    sellByUnitCheckbox.addEventListener('change', updatePricingRequirements);
+});
+</script>
+{% endblock %}

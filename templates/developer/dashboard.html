@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block title %}Developer Dashboard - Clinic Management System{% endblock %}
+
+{% block page_header %}Developer Dashboard{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Welcome Section -->
+    <div class="glass rounded-2xl p-6 hover-lift">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-2">
+                    Welcome, Developer!
+                </h2>
+                <p class="text-slate-600 dark:text-slate-400">
+                    Configure your clinic and manage user accounts
+                </p>
+            </div>
+            <div class="w-16 h-16 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-2xl flex items-center justify-center">
+                <span class="material-symbols-outlined text-white text-2xl">code</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Clinic Status -->
+    <div class="glass rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Clinic Configuration</h3>
+            <a href="{% url 'demo:clinic_config' %}" class="text-sm text-primary hover:text-primary/80 transition-colors">
+                {% if clinic %}Edit{% else %}Setup{% endif %}
+            </a>
+        </div>
+        
+        {% if clinic %}
+            <div class="flex items-center gap-4">
+                {% if clinic.logo %}
+                    <img src="{{ clinic.logo.url }}" alt="{{ clinic.name }}" class="w-16 h-16 rounded-xl object-cover">
+                {% else %}
+                    <div class="w-16 h-16 bg-slate-200 dark:bg-slate-700 rounded-xl flex items-center justify-center">
+                        <span class="material-symbols-outlined text-slate-400 text-2xl">medical_services</span>
+                    </div>
+                {% endif %}
+                <div>
+                    <p class="font-medium text-slate-900 dark:text-white">{{ clinic.name }}</p>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">{{ clinic.email }}</p>
+                    {% if clinic.phone %}
+                        <p class="text-sm text-slate-600 dark:text-slate-400">{{ clinic.phone }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        {% else %}
+            <div class="text-center py-8">
+                <span class="material-symbols-outlined text-4xl text-slate-300 dark:text-slate-600 mb-2">medical_services</span>
+                <p class="text-slate-600 dark:text-slate-400">No clinic configuration found</p>
+                <p class="text-sm text-slate-500 dark:text-slate-500">Click "Setup" to configure your clinic</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Total Users -->
+        <div class="glass rounded-2xl p-6 hover-lift">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center">
+                    <span class="material-symbols-outlined text-blue-600 dark:text-blue-400 text-xl">groups</span>
+                </div>
+                <a href="{% url 'demo:user_list' %}" class="text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-900/30 px-2 py-1 rounded-lg hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors">
+                    Manage
+                </a>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-1">{{ users_count }}</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Total Users</p>
+        </div>
+
+        <!-- Doctors -->
+        <div class="glass rounded-2xl p-6 hover-lift">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-emerald-100 dark:bg-emerald-900/30 rounded-xl flex items-center justify-center">
+                    <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-xl">medical_information</span>
+                </div>
+                <a href="{% url 'demo:user_list' %}" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-900/30 px-2 py-1 rounded-lg hover:bg-emerald-200 dark:hover:bg-emerald-900/50 transition-colors">
+                    View
+                </a>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-1">{{ doctors_count }}</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Doctors</p>
+        </div>
+
+        <!-- Specializations -->
+        <div class="glass rounded-2xl p-6 hover-lift">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 rounded-xl flex items-center justify-center">
+                    <span class="material-symbols-outlined text-purple-600 dark:text-purple-400 text-xl">category</span>
+                </div>
+                <a href="{% url 'demo:specialization_manage' %}" class="text-xs font-semibold text-purple-600 dark:text-purple-400 bg-purple-100 dark:bg-purple-900/30 px-2 py-1 rounded-lg hover:bg-purple-200 dark:hover:bg-purple-900/50 transition-colors">
+                    Manage
+                </a>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-1">{{ specializations_count }}</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Specializations</p>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="glass rounded-2xl p-6">
+        <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-6">Quick Actions</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <a href="{% url 'demo:clinic_config' %}" class="flex flex-col items-center gap-3 p-4 rounded-xl glass hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors group">
+                <span class="material-symbols-outlined text-2xl text-slate-600 dark:text-slate-400 group-hover:text-primary transition-colors">settings</span>
+                <span class="text-sm font-medium text-slate-700 dark:text-slate-300 text-center">Clinic Config</span>
+            </a>
+            
+            <a href="{% url 'demo:user_register' %}" class="flex flex-col items-center gap-3 p-4 rounded-xl glass hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors group">
+                <span class="material-symbols-outlined text-2xl text-slate-600 dark:text-slate-400 group-hover:text-primary transition-colors">person_add</span>
+                <span class="text-sm font-medium text-slate-700 dark:text-slate-300 text-center">Add User</span>
+            </a>
+            
+            <a href="{% url 'demo:specialization_manage' %}" class="flex flex-col items-center gap-3 p-4 rounded-xl glass hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors group">
+                <span class="material-symbols-outlined text-2xl text-slate-600 dark:text-slate-400 group-hover:text-primary transition-colors">category</span>
+                <span class="text-sm font-medium text-slate-700 dark:text-slate-300 text-center">Specializations</span>
+            </a>
+            
+            <a href="{% url 'demo:user_list' %}" class="flex flex-col items-center gap-3 p-4 rounded-xl glass hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors group">
+                <span class="material-symbols-outlined text-2xl text-slate-600 dark:text-slate-400 group-hover:text-primary transition-colors">manage_accounts</span>
+                <span class="text-sm font-medium text-slate-700 dark:text-slate-300 text-center">Manage Users</span>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

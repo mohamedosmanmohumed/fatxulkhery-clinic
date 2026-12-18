@@ -1,0 +1,765 @@
+{% extends 'base.html' %}
+
+{% block title %}Patient List - Reception{% endblock %}
+
+{% block page_header %}Patient Queue Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Cancel Reason Modal */
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .modal-overlay.active {
+        display: flex;
+    }
+    
+    .modal-content {
+        background: white;
+        border-radius: 1rem;
+        max-width: 500px;
+        width: 90%;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+    
+    .dark .modal-content {
+        background: #1e293b;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <!-- Statistics Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-6">
+        <div class="glass rounded-xl p-4 border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">Total Today</p>
+                    <p class="text-2xl font-bold text-slate-900 dark:text-white">{{ stats.total_today }}</p>
+                </div>
+                <span class="material-symbols-outlined text-3xl text-blue-500">people</span>
+            </div>
+        </div>
+        
+        <div class="glass rounded-xl p-4 border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">Waiting</p>
+                    <p class="text-2xl font-bold text-amber-600 dark:text-amber-400">{{ stats.waiting_today }}</p>
+                </div>
+                <span class="material-symbols-outlined text-3xl text-amber-500">hourglass_top</span>
+            </div>
+        </div>
+        
+        <div class="glass rounded-xl p-4 border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">Entered</p>
+                    <p class="text-2xl font-bold text-green-600 dark:text-green-400">{{ stats.entered_today }}</p>
+                </div>
+                <span class="material-symbols-outlined text-3xl text-green-500">check_circle</span>
+            </div>
+        </div>
+        
+        <div class="glass rounded-xl p-4 border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">Paid</p>
+                    <p class="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{{ stats.paid_today }}</p>
+                </div>
+                <span class="material-symbols-outlined text-3xl text-emerald-500">payments</span>
+            </div>
+        </div>
+        
+        <div class="glass rounded-xl p-4 border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">Not Paid</p>
+                    <p class="text-2xl font-bold text-red-600 dark:text-red-400">{{ stats.not_paid_today }}</p>
+                </div>
+                <span class="material-symbols-outlined text-3xl text-red-500">money_off</span>
+            </div>
+        </div>
+        
+        <div class="glass rounded-xl p-4 border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">Jawaab</p>
+                    <p class="text-2xl font-bold text-blue-600 dark:text-blue-400">{{ stats.jawaab_today }}</p>
+                </div>
+                <span class="material-symbols-outlined text-3xl text-blue-500">repeat</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="glass rounded-2xl p-6 shadow-lg mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <h2 class="text-xl font-semibold text-slate-900 dark:text-white">
+                <span class="material-symbols-outlined text-xl align-middle mr-2">filter_list</span>
+                Filters
+            </h2>
+            
+            <form method="get" class="flex flex-wrap gap-4 items-end">
+                <!-- Date Filter -->
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Date</label>
+                    <select name="date" class="w-full px-3 py-2 border border-slate-300/50 dark:border-slate-600/50 rounded-xl bg-white/50 dark:bg-slate-800/50 text-slate-900 dark:text-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-200">
+                        <option value="today" {% if current_date_filter == 'today' %}selected{% endif %}>Today</option>
+                        <option value="yesterday" {% if current_date_filter == 'yesterday' %}selected{% endif %}>Yesterday</option>
+                        <option value="custom" {% if current_date_filter == 'custom' %}selected{% endif %}>Custom Range</option>
+                        <option value="all_time" {% if current_date_filter == 'all_time' %}selected{% endif %}>All Time</option>
+                    </select>
+                </div>
+                
+                <!-- Custom Date Range (shown when custom is selected) -->
+                <div id="customDateRange" class="{% if current_date_filter != 'custom' %}hidden{% else %}block{% endif %} space-y-3">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Start Date</label>
+                            <input type="date" name="start_date" value="{{ request.GET.start_date }}" class="w-full px-3 py-2 border border-slate-300/50 dark:border-slate-600/50 rounded-xl bg-white/50 dark:bg-slate-800/50 text-slate-900 dark:text-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-200">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">End Date</label>
+                            <input type="date" name="end_date" value="{{ request.GET.end_date }}" class="w-full px-3 py-2 border border-slate-300/50 dark:border-slate-600/50 rounded-xl bg-white/50 dark:bg-slate-800/50 text-slate-900 dark:text-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-200">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Search Filter (Name + Phone) -->
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Search Patients</label>
+                    <input type="text" name="search" value="{{ request.GET.search }}" placeholder="Search by name or phone number..." class="w-full px-3 py-2 border border-slate-300/50 dark:border-slate-600/50 rounded-xl bg-white/50 dark:bg-slate-800/50 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-200">
+                </div>
+                
+                <!-- Payment Status Filter -->
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Payment</label>
+                    <select name="paid" class="w-full px-3 py-2 border border-slate-300/50 dark:border-slate-600/50 rounded-xl bg-white/50 dark:bg-slate-800/50 text-slate-900 dark:text-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-200">
+                        <option value="all" {% if current_paid_filter == 'all' %}selected{% endif %}>All</option>
+                        <option value="paid" {% if current_paid_filter == 'paid' %}selected{% endif %}>Paid</option>
+                        <option value="not_paid" {% if current_paid_filter == 'not_paid' %}selected{% endif %}>Not Paid</option>
+                        <option value="jawaab" {% if current_paid_filter == 'jawaab' %}selected{% endif %}>Jawaab</option>
+                    </select>
+                </div>
+                
+                <!-- Apply Filters Button -->
+                <button type="submit" class="btn-hover bg-gradient-to-r from-primary to-indigo-600 text-white font-semibold py-2 px-4 rounded-xl hover:from-primary/90 hover:to-indigo-600/90 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all duration-200">
+                    <span class="flex items-center gap-2">
+                        <span class="material-symbols-outlined">filter_list</span>
+                        Apply
+                    </span>
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <div class="space-y-6">
+        <!-- Waiting Patients Queue -->
+            <div class="glass rounded-2xl shadow-lg overflow-hidden">
+                <div class="p-6 border-b border-slate-200 dark:border-slate-700">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-xl font-semibold text-slate-900 dark:text-white">
+                            <span class="material-symbols-outlined text-xl align-middle mr-2">format_list_numbered</span>
+                            Patient Queue (Waiting)
+                        </h2>
+                        <a href="{% if user.user_profile.role == 'admin' %}{% url 'demo:admin_patient_register' %}{% else %}{% url 'demo:patient_register' %}{% endif %}" class="btn-hover bg-gradient-to-r from-primary to-indigo-600 text-white font-medium py-2 px-3 rounded-lg hover:from-primary/90 hover:to-indigo-600/90 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all duration-200 text-sm">
+                            <span class="flex items-center gap-1">
+                                <span class="material-symbols-outlined text-sm">person_add</span>
+                                <span class="hidden sm:inline">Register New Patient</span>
+                                <span class="sm:hidden">Add Patient</span>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="space-y-4">
+                    <!-- Desktop Table View for Waiting Patients -->
+                    <div class="hidden lg:block overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+                                <tr>
+                                    <th class="px-6 py-4 text-center text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Seq #</th>
+                                    <th class="px-6 py-4 text-center text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Queue #</th>
+                                    <th class="px-6 py-4 text-left text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Patient Name</th>
+                                    <th class="px-6 py-4 text-left text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Reference #</th>
+                                    <th class="px-6 py-4 text-left text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Phone</th>
+                                    <th class="px-6 py-4 text-center text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Age</th>
+                                    <th class="px-6 py-4 text-center text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Date</th>
+                                    <th class="px-6 py-4 text-center text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Payment</th>
+                                    <th class="px-6 py-4 text-center text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+                                {% for patient in patients %}
+                                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                                        <span class="inline-flex items-center justify-center w-8 h-8 bg-slate-100 text-slate-800 dark:bg-slate-900/20 dark:text-slate-400 rounded-full font-semibold text-sm">
+                                            {{ patient.sequence_number }}
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                                        {% if patient.paid_status == 'jawaab' %}
+                                            <span class="inline-flex items-center justify-center w-8 h-8 bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400 rounded-full font-semibold text-sm">
+                                                J
+                                            </span>
+                                        {% else %}
+                                            <span class="inline-flex items-center justify-center w-8 h-8 bg-primary/10 text-primary rounded-full font-semibold text-sm">
+                                                    {{ patient.queue_number }}
+                                                </span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-left">
+                                        <div class="text-sm font-medium text-slate-900 dark:text-white">{{ patient.fullname }}</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-left">
+                                        <div class="text-sm text-slate-600 dark:text-slate-400">
+                                            {% if patient.reference_number %}{{ patient.reference_number }}{% else %}---{% endif %}
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-left">
+                                        <div class="text-sm text-slate-600 dark:text-slate-400">{{ patient.phone }}</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                                        <div class="text-sm text-slate-600 dark:text-slate-400">
+                                            {% if patient.age %}{{ patient.age }}{% else %}---{% endif %}
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                                        <div class="text-sm font-semibold text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-800/50 inline-block px-3 py-1 rounded-lg">
+                                            {{ patient.date|date:"M d, Y" }}
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                                        {% if patient.paid_status == 'paid' %}
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-400">
+                                                <span class="material-symbols-outlined text-xs mr-1">payments</span>
+                                                Paid
+                                            </span>
+                                        {% elif patient.paid_status == 'jawaab' %}
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400">
+                                                <span class="material-symbols-outlined text-xs mr-1">repeat</span>
+                                                Jawaab
+                                            </span>
+                                        {% else %}
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400">
+                                                <span class="material-symbols-outlined text-xs mr-1">money_off</span>
+                                                Not Paid
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                                        <div class="flex items-center justify-center gap-2">
+                                            <!-- Edit Patient Button -->
+                                            <a href="{% if user.user_profile.role == 'admin' %}{% url 'demo:admin_edit_patient' patient.id %}{% else %}{% url 'demo:edit_patient' patient.id %}{% endif %}" class="btn-hover inline-flex items-center px-3 py-1.5 bg-blue-600 text-white text-xs font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all duration-200">
+                                                <span class="material-symbols-outlined text-sm mr-1">edit</span>
+                                                Edit
+                                            </a>
+                                            
+                                            {% if patient.paid_status == 'not_paid' %}
+                                                <!-- Mark as Paid Button -->
+                                                <form method="post" action="{% if user.user_profile.role == 'admin' %}{% url 'demo:admin_mark_as_paid' patient.id %}{% else %}{% url 'demo:mark_as_paid' patient.id %}{% endif %}" class="inline">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn-hover inline-flex items-center px-3 py-1.5 bg-emerald-600 text-white text-xs font-medium rounded-lg hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all duration-200" onclick="return confirm('Mark {{ patient.fullname|escapejs }} as paid?')">
+                                                        <span class="material-symbols-outlined text-sm mr-1">payments</span>
+                                                        Mark as Paid
+                                                    </button>
+                                                </form>
+                                            {% elif patient.paid_status == 'paid' or patient.paid_status == 'jawaab' %}
+                                                <!-- Mark as Entered Button (for paid and jawaab patients) -->
+                                                <form method="post" action="{% if user.user_profile.role == 'admin' %}{% url 'demo:admin_mark_as_entered' patient.id %}{% else %}{% url 'demo:mark_as_entered' patient.id %}{% endif %}" class="inline">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn-hover inline-flex items-center px-3 py-1.5 bg-green-600 text-white text-xs font-medium rounded-lg hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500/50 transition-all duration-200" onclick="return confirm('Mark {{ patient.fullname|escapejs }} as entered to doctor?')">
+                                                        <span class="material-symbols-outlined text-sm mr-1">login</span>
+                                                        Mark as Entered
+                                                    </button>
+                                                </form>
+                                                
+                                                <!-- Cancel/Refund Button (for paid patients who haven't entered) -->
+                                                {% if patient.paid_status == 'paid' %}
+                                                <form method="post" action="{% if user.user_profile.role == 'admin' %}{% url 'demo:admin_cancel_patient' patient.id %}{% else %}{% url 'demo:cancel_patient' patient.id %}{% endif %}" class="inline" onsubmit="return showCancelReasonModal(event, '{{ patient.fullname|escapejs }}')">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="cancellation_reason" value="">
+                                                    <button type="submit" class="btn-hover inline-flex items-center px-3 py-1.5 bg-red-600 text-white text-xs font-medium rounded-lg hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500/50 transition-all duration-200">
+                                                        <span class="material-symbols-outlined text-sm mr-1">cancel</span>
+                                                        Cancel/Refund
+                                                    </button>
+                                                </form>
+                                                {% endif %}
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="8" class="px-6 py-12 text-center">
+                                        <div class="flex flex-col items-center">
+                                            <span class="material-symbols-outlined text-4xl text-slate-400 mb-2">person_off</span>
+                                            <p class="text-slate-600 dark:text-slate-400">No patients waiting in queue</p>
+                                            <a href="{% if user.user_profile.role == 'admin' %}{% url 'demo:admin_patient_register' %}{% else %}{% url 'demo:patient_register' %}{% endif %}" class="mt-4 text-primary hover:text-primary/80 font-medium">
+                                                Register a new patient
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Mobile Card View for Waiting Patients -->
+                    <div class="lg:hidden space-y-4">
+                        {% for patient in patients %}
+                        <div class="glass rounded-xl p-4 border border-slate-200 dark:border-slate-700 hover-lift">
+                            <div class="flex items-start justify-between mb-3">
+                                <div class="flex items-center gap-3">
+                                    <span class="inline-flex items-center justify-center w-6 h-6 bg-slate-100 text-slate-800 dark:bg-slate-900/20 dark:text-slate-400 rounded-full font-semibold text-xs">
+                                        {{ patient.sequence_number }}
+                                    </span>
+                                    {% if patient.paid_status == 'jawaab' %}
+                                        <span class="inline-flex items-center justify-center w-10 h-10 bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400 rounded-full font-semibold text-lg">
+                                            J
+                                        </span>
+                                    {% else %}
+                                        <span class="inline-flex items-center justify-center w-10 h-10 bg-primary/10 text-primary rounded-full font-semibold text-lg">
+                                            {{ patient.queue_number }}
+                                        </span>
+                                    {% endif %}
+                                    <div>
+                                        <h3 class="font-semibold text-slate-900 dark:text-white">{{ patient.fullname }}</h3>
+                                        {% if patient.reference_number %}
+                                        <p class="text-sm text-slate-600 dark:text-slate-400">Ref: {{ patient.reference_number }}</p>
+                                        {% endif %}
+                                        <p class="text-sm text-slate-600 dark:text-slate-400">{{ patient.phone }}</p>
+                                    </div>
+                                </div>
+                                <div>
+                                    {% if patient.paid_status == 'paid' %}
+                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-400">
+                                            <span class="material-symbols-outlined text-xs mr-1">payments</span>
+                                            Paid
+                                        </span>
+                                    {% else %}
+                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400">
+                                            <span class="material-symbols-outlined text-xs mr-1">money_off</span>
+                                            Not Paid
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-3 mb-3">
+                                <div>
+                                    <p class="text-xs text-slate-500 dark:text-slate-500 mb-1">Age</p>
+                                    <p class="text-sm font-medium text-slate-900 dark:text-white">
+                                        {% if patient.age %}{{ patient.age }}{% else %}---{% endif %}
+                                    </p>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-slate-500 dark:text-slate-500 mb-1">Date</p>
+                                    <p class="text-sm font-medium text-slate-900 dark:text-white">{{ patient.date|date:"M d, Y" }}</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <!-- Payment status already shown above -->
+                                </div>
+                                <div class="flex gap-2 justify-end">
+                                    <!-- Edit Patient Button -->
+                                    <a href="{% if user.user_profile.role == 'admin' %}{% url 'demo:admin_edit_patient' patient.id %}{% else %}{% url 'demo:edit_patient' patient.id %}{% endif %}" class="btn-hover inline-flex items-center px-3 py-1.5 bg-blue-600 text-white text-xs font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all duration-200">
+                                        <span class="material-symbols-outlined text-sm mr-1">edit</span>
+                                        Edit
+                                    </a>
+                                    
+                                    {% if patient.paid_status == 'not_paid' %}
+                                        <!-- Mark as Paid Button -->
+                                        <form method="post" action="{% if user.user_profile.role == 'admin' %}{% url 'demo:admin_mark_as_paid' patient.id %}{% else %}{% url 'demo:mark_as_paid' patient.id %}{% endif %}" class="inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn-hover inline-flex items-center px-3 py-1.5 bg-emerald-600 text-white text-xs font-medium rounded-lg hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all duration-200" onclick="return confirm('Mark {{ patient.fullname|escapejs }} as paid?')">
+                                                <span class="material-symbols-outlined text-sm mr-1">payments</span>
+                                                Mark as Paid
+                                            </button>
+                                        </form>
+                                    {% elif patient.paid_status == 'paid' or patient.paid_status == 'jawaab' %}
+                                        <!-- Mark as Entered Button (for paid and jawaab patients) -->
+                                        <form method="post" action="{% if user.user_profile.role == 'admin' %}{% url 'demo:admin_mark_as_entered' patient.id %}{% else %}{% url 'demo:mark_as_entered' patient.id %}{% endif %}" class="inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn-hover inline-flex items-center px-3 py-1.5 bg-green-600 text-white text-xs font-medium rounded-lg hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500/50 transition-all duration-200" onclick="return confirm('Mark {{ patient.fullname|escapejs }} as entered to doctor?')">
+                                                <span class="material-symbols-outlined text-sm mr-1">login</span>
+                                                Mark as Entered
+                                            </button>
+                                        </form>
+                                        
+                                        <!-- Cancel/Refund Button (for paid patients who haven't entered) -->
+                                        {% if patient.paid_status == 'paid' %}
+                                        <form method="post" action="{% if user.user_profile.role == 'admin' %}{% url 'demo:admin_cancel_patient' patient.id %}{% else %}{% url 'demo:cancel_patient' patient.id %}{% endif %}" class="inline" onsubmit="return showCancelReasonModal(event, '{{ patient.fullname|escapejs }}')">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="cancellation_reason" value="">
+                                            <button type="submit" class="btn-hover inline-flex items-center px-3 py-1.5 bg-red-600 text-white text-xs font-medium rounded-lg hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500/50 transition-all duration-200">
+                                                <span class="material-symbols-outlined text-sm mr-1">cancel</span>
+                                                Cancel/Refund
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="glass rounded-xl p-8 text-center border border-slate-200 dark:border-slate-700">
+                            <span class="material-symbols-outlined text-4xl text-slate-400 mb-2">person_off</span>
+                            <p class="text-slate-600 dark:text-slate-400">No patients waiting in queue</p>
+                            <a href="{% if user.user_profile.role == 'admin' %}{% url 'demo:admin_patient_register' %}{% else %}{% url 'demo:patient_register' %}{% endif %}" class="mt-4 inline-flex items-center text-primary hover:text-primary/80 font-medium">
+                                <span class="material-symbols-outlined mr-1">person_add</span>
+                                Register a new patient
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- Pagination for Waiting Patients -->
+                {% if page_obj.has_other_pages %}
+                <div class="p-6 border-t border-slate-200 dark:border-slate-700">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm text-slate-600 dark:text-slate-400">
+                            Showing {{ page_obj.start_index }} to {{ page_obj.end_index }} of {{ page_obj.paginator.count }} waiting patients
+                        </p>
+                        <div class="flex gap-2">
+                            {% if page_obj.has_previous %}
+                                <a href="?page={{ page_obj.previous_page_number }}&date={{ current_date_filter }}&paid={{ current_paid_filter }}&search={{ current_search_filter }}&start_date={{ request.GET.start_date }}&end_date={{ request.GET.end_date }}" class="px-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                                    <span class="material-symbols-outlined text-sm">chevron_left</span>
+                                    Previous
+                                </a>
+                            {% endif %}
+                            
+                            {% for num in page_obj.paginator.page_range %}
+                                {% if page_obj.number == num %}
+                                    <span class="px-3 py-2 text-sm bg-primary text-white rounded-lg">{{ num }}</span>
+                                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                    <a href="?page={{ num }}&date={{ current_date_filter }}&paid={{ current_paid_filter }}&search={{ current_search_filter }}&start_date={{ request.GET.start_date }}&end_date={{ request.GET.end_date }}" class="px-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                                        {{ num }}
+                                    </a>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if page_obj.has_next %}
+                                <a href="?page={{ page_obj.next_page_number }}&date={{ current_date_filter }}&paid={{ current_paid_filter }}&search={{ current_search_filter }}&start_date={{ request.GET.start_date }}&end_date={{ request.GET.end_date }}" class="px-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                                    <span class="material-symbols-outlined text-sm">chevron_right</span>
+                                    Next
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Entered Patients Section -->
+            {% if entered_patients %}
+            <div class="glass rounded-2xl shadow-lg overflow-hidden">
+                <div class="p-6 border-b border-slate-200 dark:border-slate-700">
+                    <h2 class="text-xl font-semibold text-slate-900 dark:text-white">
+                        <span class="material-symbols-outlined text-xl align-middle mr-2">check_circle</span>
+                        Entered Patients ({{ entered_patients|length }})
+                    </h2>
+                </div>
+                
+                <div class="p-6">
+                    <!-- Desktop Table View for Entered Patients -->
+                    <div class="hidden lg:block overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+                                <tr>
+                                    <th class="px-6 py-4 text-center text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Seq #</th>
+                                    <th class="px-6 py-4 text-center text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Queue #</th>
+                                    <th class="px-6 py-4 text-left text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Patient Name</th>
+                                    <th class="px-6 py-4 text-left text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Phone</th>
+                                    <th class="px-6 py-4 text-center text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Age</th>
+                                    <th class="px-6 py-4 text-center text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Date</th>
+                                    <th class="px-6 py-4 text-center text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Payment</th>
+                                    <th class="px-6 py-4 text-center text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+                                {% for patient in entered_patients %}
+                                <tr class="opacity-75">
+                                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                                        <span class="inline-flex items-center justify-center w-8 h-8 bg-slate-100 text-slate-800 dark:bg-slate-900/20 dark:text-slate-400 rounded-full font-semibold text-sm">
+                                            {{ patient.sequence_number }}
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                                        {% if patient.paid_status == 'jawaab' %}
+                                            <span class="inline-flex items-center justify-center w-8 h-8 bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400 rounded-full font-semibold text-sm">
+                                                J
+                                            </span>
+                                        {% else %}
+                                            <span class="inline-flex items-center justify-center w-8 h-8 bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400 rounded-full font-semibold text-sm">
+                                                    {{ patient.queue_number }}
+                                                </span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-left">
+                                        <div class="text-sm font-medium text-slate-900 dark:text-white">{{ patient.fullname }}</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-left">
+                                        <div class="text-sm text-slate-600 dark:text-slate-400">
+                                            {% if patient.reference_number %}{{ patient.reference_number }}{% else %}---{% endif %}
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-left">
+                                        <div class="text-sm text-slate-600 dark:text-slate-400">{{ patient.phone }}</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                                        <div class="text-sm text-slate-600 dark:text-slate-400">
+                                            {% if patient.age %}{{ patient.age }}{% else %}---{% endif %}
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                                        <div class="text-sm font-semibold text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-800/50 inline-block px-3 py-1 rounded-lg">
+                                            {{ patient.date|date:"M d, Y" }}
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                                        {% if patient.paid_status == 'paid' %}
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-400">
+                                                <span class="material-symbols-outlined text-xs mr-1">payments</span>
+                                                Paid
+                                            </span>
+                                        {% elif patient.paid_status == 'jawaab' %}
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400">
+                                                <span class="material-symbols-outlined text-xs mr-1">repeat</span>
+                                                Jawaab
+                                            </span>
+                                        {% else %}
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400">
+                                                <span class="material-symbols-outlined text-xs mr-1">money_off</span>
+                                                Not Paid
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
+                                            <span class="material-symbols-outlined text-xs mr-1">check_circle</span>
+                                            Entered
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Mobile Card View for Entered Patients -->
+                    <div class="lg:hidden space-y-4">
+                        {% for patient in entered_patients %}
+                        <div class="glass rounded-xl p-4 border border-slate-200 dark:border-slate-700 opacity-75">
+                            <div class="flex items-start justify-between mb-3">
+                                <div class="flex items-center gap-3">
+                                    {% if patient.paid_status == 'jawaab' %}
+                                        <span class="inline-flex items-center justify-center w-10 h-10 bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400 rounded-full font-semibold text-lg">
+                                            J
+                                        </span>
+                                    {% else %}
+                                        <span class="inline-flex items-center justify-center w-10 h-10 bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400 rounded-full font-semibold text-lg">
+                                            {{ patient.queue_number }}
+                                        </span>
+                                    {% endif %}
+                                    <div>
+                                        <h3 class="font-semibold text-slate-900 dark:text-white">{{ patient.fullname }}</h3>
+                                        {% if patient.reference_number %}
+                                        <p class="text-sm text-slate-600 dark:text-slate-400">Ref: {{ patient.reference_number }}</p>
+                                        {% endif %}
+                                        <p class="text-sm text-slate-600 dark:text-slate-400">{{ patient.phone }}</p>
+                                    </div>
+                                </div>
+                                <div>
+                                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
+                                        <span class="material-symbols-outlined text-xs mr-1">check_circle</span>
+                                        Entered
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-3 mb-3">
+                                <div>
+                                    <p class="text-xs text-slate-500 dark:text-slate-500 mb-1">Age</p>
+                                    <p class="text-sm font-medium text-slate-900 dark:text-white">
+                                        {% if patient.age %}{{ patient.age }}{% else %}---{% endif %}
+                                    </p>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-slate-500 dark:text-slate-500 mb-1">Date</p>
+                                    <p class="text-sm font-medium text-slate-900 dark:text-white">{{ patient.date|date:"M d, Y" }}</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    {% if patient.paid_status == 'paid' %}
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-400">
+                                            <span class="material-symbols-outlined text-xs mr-1">payments</span>
+                                            Paid
+                                        </span>
+                                    {% else %}
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400">
+                                            <span class="material-symbols-outlined text-xs mr-1">money_off</span>
+                                            Not Paid
+                                        </span>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <span class="inline-flex items-center px-3 py-1.5 bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400 text-xs font-medium rounded-lg">
+                                        <span class="material-symbols-outlined text-sm mr-1">check_circle</span>
+                                        Already Entered
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <div class="p-6 border-t border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between">
+                <p class="text-sm text-slate-600 dark:text-slate-400">
+                    Showing {{ page_obj.start_index }} to {{ page_obj.end_index }} of {{ page_obj.paginator.count }} patients
+                </p>
+                <div class="flex gap-2">
+                    {% if page_obj.has_previous %}
+                        <a href="?page={{ page_obj.previous_page_number }}&date={{ current_date_filter }}&paid={{ current_paid_filter }}" class="px-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                            <span class="material-symbols-outlined text-sm">chevron_left</span>
+                        </a>
+                    {% endif %}
+                    
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                            <span class="px-3 py-2 text-sm bg-primary text-white rounded-lg">{{ num }}</span>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                            <a href="?page={{ num }}&date={{ current_date_filter }}&paid={{ current_paid_filter }}" class="px-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">{{ num }}</a>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}&date={{ current_date_filter }}&paid={{ current_paid_filter }}" class="px-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                            <span class="material-symbols-outlined text-sm">chevron_right</span>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- JavaScript for custom date range toggle and update pagination to preserve all filters -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const dateSelect = document.querySelector('select[name="date"]');
+    const customDateRange = document.getElementById('customDateRange');
+    
+    if (dateSelect && customDateRange) {
+        // Set initial state
+        toggleCustomDateRange(dateSelect.value === 'custom');
+        
+        dateSelect.addEventListener('change', function() {
+            toggleCustomDateRange(this.value === 'custom');
+        });
+    }
+    
+    function toggleCustomDateRange(show) {
+        if (show) {
+            customDateRange.style.display = 'block';
+        } else {
+            customDateRange.style.display = 'none';
+        }
+    }
+});
+
+// Cancel Reason Modal
+let cancelFormToSubmit = null;
+
+function showCancelReasonModal(event, patientName) {
+    if (event) {
+        event.preventDefault();
+        cancelFormToSubmit = event.target;
+    }
+    document.getElementById('cancelPatientName').textContent = patientName;
+    document.getElementById('cancelReasonInput').value = '';
+    document.getElementById('cancelReasonModal').classList.add('active');
+    return false; // Prevent form submission
+}
+
+function closeCancelReasonModal() {
+    document.getElementById('cancelReasonModal').classList.remove('active');
+    cancelFormToSubmit = null;
+}
+
+function confirmCancelPatient() {
+    if (!cancelFormToSubmit) {
+        return;
+    }
+
+    const reason = document.getElementById('cancelReasonInput').value;
+    const hiddenInput = cancelFormToSubmit.querySelector('input[name="cancellation_reason"]');
+    if (hiddenInput) {
+        hiddenInput.value = reason;
+    }
+
+    const form = cancelFormToSubmit;
+    closeCancelReasonModal();
+    form.submit();
+}
+
+// Close modal on escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeCancelReasonModal();
+    }
+});
+</script>
+
+<!-- Cancel Reason Modal -->
+<div id="cancelReasonModal" class="modal-overlay">
+    <div class="modal-content p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Cancel Patient (Refund)</h3>
+            <button onclick="closeCancelReasonModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mb-4">
+            Are you sure you want to cancel <span id="cancelPatientName" class="font-semibold"></span>? This will mark them for refund.
+        </p>
+        <div class="mb-4">
+            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Reason for cancellation (optional)</label>
+            <textarea id="cancelReasonInput" rows="3" class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none text-slate-900 dark:text-white" placeholder="Enter reason for cancellation..."></textarea>
+        </div>
+        <div class="flex justify-end gap-3">
+            <button type="button" onclick="closeCancelReasonModal()" class="px-4 py-2 text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors">
+                Cancel
+            </button>
+            <button type="button" id="confirmCancelBtn" onclick="confirmCancelPatient()" class="btn-hover px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors">
+                Confirm Cancel
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

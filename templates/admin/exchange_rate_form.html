@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} - Admin{% endblock %}
+
+{% block page_header %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-container {
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    .rate-display {
+        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    .conversion-card {
+        background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+        border-left: 4px solid #3b82f6;
+    }
+    
+    .dark .conversion-card {
+        background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+        border-left-color: #3b82f6;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-50 dark:bg-slate-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="form-container">
+            <!-- Header -->
+            <div class="mb-8">
+                <div class="flex items-center gap-3 text-slate-600 dark:text-slate-400">
+                    <a href="{% url 'demo:exchange_rate_list' %}" class="hover:text-slate-900 dark:hover:text-white transition-colors">
+                        <span class="material-symbols-outlined">arrow_back</span>
+                    </a>
+                    <span>/</span>
+                    <span>{{ title }}</span>
+                </div>
+                <h1 class="text-3xl font-bold text-slate-900 dark:text-white mt-2">{{ title }}</h1>
+                <p class="text-slate-600 dark:text-slate-400">Manage USD to SLSH exchange rate</p>
+            </div>
+
+            <!-- Today's Current Rate (if exists and we're editing) -->
+            {% if exchange_rate %}
+            <div class="mb-6 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-sm font-medium text-amber-900 dark:text-amber-100">Updating Rate for {{ exchange_rate.date|date:"F d, Y" }}</h3>
+                        <p class="text-xs text-amber-700 dark:text-amber-300">Current rate: {{ exchange_rate.usd_to_slsh|floatformat:2 }} SLSH per USD</p>
+                    </div>
+                    <div class="text-right">
+                        <div class="rate-display text-2xl font-bold">{{ exchange_rate.usd_to_slsh|floatformat:2 }}</div>
+                        <div class="text-sm text-amber-700 dark:text-amber-300">SLSH per USD</div>
+                    </div>
+                </div>
+            </div>
+            {% elif today_rate %}
+            <div class="mb-6 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-sm font-medium text-blue-900 dark:text-blue-100">Current Rate for Today</h3>
+                        <p class="text-xs text-blue-700 dark:text-blue-300">{{ today_rate.date|date:"F d, Y" }}</p>
+                    </div>
+                    <div class="text-right">
+                        <div class="rate-display text-2xl font-bold">{{ today_rate.usd_to_slsh|floatformat:2 }}</div>
+                        <div class="text-sm text-blue-700 dark:text-blue-300">SLSH per USD</div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Form -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-6">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                        <div class="mb-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl">
+                            {% for error in form.non_field_errors %}
+                                <p class="text-red-600 dark:text-red-400 text-sm">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    
+                    <div class="space-y-6">
+                        <!-- Date Field -->
+                        <div>
+                            <label for="{{ form.date.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                Date <span class="text-red-500">*</span>
+                            </label>
+                            {{ form.date }}
+                            {% if form.date.errors %}
+                                <div class="mt-1 text-sm text-red-600 dark:text-red-400">
+                                    {% for error in form.date.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ form.date.help_text }}</p>
+                        </div>
+                        
+                        <!-- Exchange Rate Field -->
+                        <div>
+                            <label for="{{ form.usd_to_slsh.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                Exchange Rate <span class="text-red-500">*</span>
+                            </label>
+                            {{ form.usd_to_slsh }}
+                            {% if form.usd_to_slsh.errors %}
+                                <div class="mt-1 text-sm text-red-600 dark:text-red-400">
+                                    {% for error in form.usd_to_slsh.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ form.usd_to_slsh.help_text }}</p>
+                        </div>
+                        
+                        <!-- Conversion Preview -->
+                        <div class="conversion-card rounded-xl p-4">
+                            <h3 class="text-sm font-medium text-blue-900 dark:text-blue-100 mb-3">Conversion Preview</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                    <div class="text-xs text-blue-700 dark:text-blue-300 mb-1">1 USD</div>
+                                    <div class="text-lg font-bold text-blue-900 dark:text-blue-100" id="preview-1">0.00 SLSH</div>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-blue-700 dark:text-blue-300 mb-1">10 USD</div>
+                                    <div class="text-lg font-bold text-blue-900 dark:text-blue-100" id="preview-10">0.00 SLSH</div>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-blue-700 dark:text-blue-300 mb-1">100 USD</div>
+                                    <div class="text-lg font-bold text-blue-900 dark:text-blue-100" id="preview-100">0.00 SLSH</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Submit Button -->
+                    <div class="flex justify-end gap-3 pt-6 border-t border-slate-200 dark:border-slate-700">
+                        <a href="{% url 'demo:exchange_rate_list' %}" class="px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+                            Cancel
+                        </a>
+                        <button type="submit" class="px-4 py-2 bg-primary hover:bg-primary/90 text-white font-medium rounded-lg transition-colors duration-200">
+                            {% if exchange_rate %}
+                                Update Rate
+                            {% else %}
+                                Set Today's Rate
+                            {% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Live conversion preview
+document.addEventListener('DOMContentLoaded', function() {
+    const rateInput = document.getElementById('{{ form.usd_to_slsh.id_for_label }}');
+    const preview1 = document.getElementById('preview-1');
+    const preview10 = document.getElementById('preview-10');
+    const preview100 = document.getElementById('preview-100');
+    
+    function updatePreviews() {
+        const rate = parseFloat(rateInput.value) || 0;
+        preview1.textContent = rate.toFixed(2) + ' SLSH';
+        preview10.textContent = (rate * 10).toFixed(2) + ' SLSH';
+        preview100.textContent = (rate * 100).toFixed(2) + ' SLSH';
+    }
+    
+    rateInput.addEventListener('input', updatePreviews);
+    updatePreviews(); // Initial update
+});
+</script>
+{% endblock %}

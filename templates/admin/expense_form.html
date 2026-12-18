@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Expense - Admin{% endblock %}
+
+{% block page_header %}Add Expense{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="glass rounded-xl border border-slate-200 dark:border-slate-700 p-6">
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h2 class="text-xl font-semibold text-slate-900 dark:text-white">Add New Expense</h2>
+                <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Record business expenses</p>
+            </div>
+            <a href="{% url 'demo:expense_list' %}" class="inline-flex items-center px-3 py-2 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors">
+                <span class="material-symbols-outlined text-sm mr-1">arrow_back</span>
+                Back to Expenses
+            </a>
+        </div>
+
+        <!-- Expense Form -->
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            <!-- Expense Information -->
+            <div class="space-y-4">
+                <div>
+                    <label for="{{ form.expense_name.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                        Expense Name *
+                    </label>
+                    {{ form.expense_name }}
+                    {% if form.expense_name.errors %}
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">
+                            {{ form.expense_name.errors.0 }}
+                        </p>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label for="{{ form.currency.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                        Currency *
+                    </label>
+                    {{ form.currency }}
+                    {% if form.currency.errors %}
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">
+                            {{ form.currency.errors.0 }}
+                        </p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ form.amount.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                        Amount (USD) *
+                    </label>
+                    <div class="relative">
+                        <span id="currency-prefix" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400 text-sm">$</span>
+                        {{ form.amount }}
+                    </div>
+                    {% if form.amount.errors %}
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">
+                            {{ form.amount.errors.0 }}
+                        </p>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label for="{{ form.date.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                        Date *
+                    </label>
+                    {{ form.date }}
+                    {% if form.date.errors %}
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">
+                            {{ form.date.errors.0 }}
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="flex items-center justify-between pt-6 border-t border-slate-200 dark:border-slate-700">
+                <a href="{% url 'demo:expense_list' %}" class="inline-flex items-center px-4 py-2 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors">
+                    <span class="material-symbols-outlined text-sm mr-1">cancel</span>
+                    Cancel
+                </a>
+                
+                <div class="flex items-center gap-3">
+                    <button type="submit" class="inline-flex items-center px-4 py-2 bg-primary text-white font-medium rounded-lg hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all duration-200">
+                        <span class="material-symbols-outlined text-sm mr-1">save</span>
+                        Add Expense
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const currencyEl = document.getElementById('{{ form.currency.id_for_label }}');
+        const prefixEl = document.getElementById('currency-prefix');
+        const amountLabel = document.querySelector('label[for="{{ form.amount.id_for_label }}"]');
+        const amountInput = document.getElementById('{{ form.amount.id_for_label }}');
+
+        function updateCurrencyUI() {
+            const c = currencyEl ? currencyEl.value : 'USD';
+            if (prefixEl) prefixEl.textContent = (c === 'SLSH') ? 'SLSH' : '$';
+            if (amountLabel) amountLabel.textContent = (c === 'SLSH') ? 'Amount (SLSH) *' : 'Amount (USD) *';
+            if (amountInput) {
+                // Make room for the longer "SLSH" prefix (vs "$")
+                amountInput.classList.toggle('pl-8', c !== 'SLSH');
+                amountInput.classList.toggle('pl-16', c === 'SLSH');
+            }
+        }
+
+        if (currencyEl) {
+            currencyEl.addEventListener('change', updateCurrencyUI);
+            updateCurrencyUI();
+        }
+    })();
+</script>
+{% endblock %}

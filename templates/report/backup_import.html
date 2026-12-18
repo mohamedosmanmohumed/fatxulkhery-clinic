@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% block title %}Import Backup{% endblock %}
+{% block page_header %}Import Backup{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto">
+  <div class="glass rounded-2xl p-8">
+    <div class="text-center mb-6">
+      <span class="material-symbols-outlined text-6xl text-blue-500">restore</span>
+      <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-4">Import Backup</h2>
+      <p class="text-slate-600 dark:text-slate-400 mt-2">
+        Upload a backup file to restore echocardiogram reports
+      </p>
+    </div>
+
+    {% if success %}
+      <div class="glass rounded-xl p-4 mb-6 border-l-4 border-green-500">
+        <div class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-green-500">check_circle</span>
+          <p class="text-sm text-green-800 dark:text-green-200">
+            {{ success }}
+          </p>
+        </div>
+      </div>
+    {% endif %}
+
+    {% if error %}
+      <div class="glass rounded-xl p-4 mb-6 border-l-4 border-red-500">
+        <div class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-red-500">error</span>
+          <p class="text-sm text-red-800 dark:text-red-200">
+            {{ error }}
+          </p>
+        </div>
+      </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" class="space-y-6">
+      {% csrf_token %}
+      
+      <div class="glass rounded-xl p-6">
+        <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+          <span class="material-symbols-outlined text-blue-500">upload_file</span>
+          Select Backup File
+        </h3>
+        
+        <div class="space-y-4">
+          <div>
+            <label for="backup_file" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+              Backup File (.zip)
+            </label>
+            <input type="file" 
+                   id="backup_file" 
+                   name="backup_file" 
+                   accept=".zip" 
+                   required
+                   class="w-full px-3 py-2 border border-slate-300/50 dark:border-slate-600/50 rounded-xl bg-white/50 dark:bg-slate-800/50 text-slate-900 dark:text-white file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-primary/80 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-200">
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              Select a backup file (.zip) that was previously exported
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass rounded-xl p-6 border-l-4 border-yellow-500">
+        <div class="flex items-start gap-3">
+          <span class="material-symbols-outlined text-yellow-500 mt-1">warning</span>
+          <div>
+            <h4 class="text-sm font-semibold text-yellow-800 dark:text-yellow-200 mb-2">Important Notice</h4>
+            <ul class="text-sm text-yellow-700 dark:text-yellow-300 space-y-1">
+              <li>Importing will add all reports from the backup file</li>
+              <li>Duplicate reports (same patient and date) will be skipped</li>
+              <li>This action cannot be undone</li>
+              <li>Make sure to backup your current data before importing</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-3">
+        <button type="submit" class="btn-hover px-6 py-3 rounded-lg text-sm font-medium flex items-center gap-2">
+          <span class="material-symbols-outlined text-lg">restore</span>
+          Import Backup
+        </button>
+        <a href="{% url 'demo:report_list' %}" class="glass px-6 py-3 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-2">
+          <span class="material-symbols-outlined text-lg">arrow_back</span>
+          Cancel
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+// File input validation
+document.addEventListener('DOMContentLoaded', function() {
+  const fileInput = document.getElementById('backup_file');
+  const form = document.querySelector('form');
+  
+  fileInput.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+      if (!file.name.toLowerCase().endsWith('.zip')) {
+        alert('Please select a valid .zip backup file');
+        fileInput.value = '';
+      } else if (file.size > 50 * 1024 * 1024) { // 50MB limit
+        alert('File size must be less than 50MB');
+        fileInput.value = '';
+      }
+    }
+  });
+  
+  form.addEventListener('submit', function(e) {
+    const file = fileInput.files[0];
+    if (!file) {
+      e.preventDefault();
+      alert('Please select a backup file to import');
+      return false;
+    }
+  });
+});
+</script>
+{% endblock %}

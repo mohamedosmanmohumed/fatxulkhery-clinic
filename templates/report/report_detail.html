@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% block title %}Report Detail{% endblock %}
+{% block page_header %}Report: {{ r.patient_name }} ({{ r.reg_no }}){% endblock %}
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+  <div class="flex-1">
+    <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Report: {{ r.patient_name }} ({{ r.reg_no }})</h1>
+  </div>
+  <div class="flex gap-3">
+    <a href="{% url 'demo:report_update' r.pk %}" class="btn-hover px-4 py-2 rounded-lg text-sm font-medium">Edit</a>
+    <a href="{% url 'demo:report_pdf' r.pk %}" class="glass px-4 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" target="_blank" rel="noopener noreferrer">Download as PDF</a>
+    <a href="{% url 'demo:report_list' %}" class="glass px-4 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Back</a>
+  </div>
+</div>
+
+<div class="glass rounded-2xl p-6 mb-6">
+  <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+    <span class="material-symbols-outlined text-primary">person</span>
+    Patient Information
+  </h3>
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="flex items-center gap-2">
+      <span class="text-sm font-medium text-slate-600 dark:text-slate-400">Patient Name:</span>
+      <span class="text-sm text-slate-900 dark:text-white">{{ r.patient_name }}</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="text-sm font-medium text-slate-600 dark:text-slate-400">Reg No:</span>
+      <span class="text-sm text-slate-900 dark:text-white">{{ r.reg_no }}</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="text-sm font-medium text-slate-600 dark:text-slate-400">Gender:</span>
+      <span class="text-sm text-slate-900 dark:text-white">{{ r.get_gender_display }}</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="text-sm font-medium text-slate-600 dark:text-slate-400">Phone:</span>
+      <span class="text-sm text-slate-900 dark:text-white">{{ r.phone }}</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="text-sm font-medium text-slate-600 dark:text-slate-400">Ref Doctor:</span>
+      <span class="text-sm text-slate-900 dark:text-white">{{ r.ref_doctor }}</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="text-sm font-medium text-slate-600 dark:text-slate-400">Clinic:</span>
+      <span class="text-sm text-slate-900 dark:text-white">{{ r.clinic_name }}</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="text-sm font-medium text-slate-600 dark:text-slate-400">Location:</span>
+      <span class="text-sm text-slate-900 dark:text-white">{{ r.location }}</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="text-sm font-medium text-slate-600 dark:text-slate-400">Created:</span>
+      <span class="text-sm text-slate-900 dark:text-white">{{ r.created_at|date:'Y-m-d H:i' }}</span>
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+  <!-- Dimensions (mm) -->
+  <div class="glass rounded-2xl p-6">
+    <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+      <span class="material-symbols-outlined text-blue-500">straighten</span>
+      Dimensions (mm)
+    </h3>
+    <div class="space-y-3">
+      <div class="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+        <span class="text-sm font-medium text-slate-700 dark:text-slate-300">IVSDD</span>
+        <span class="text-sm font-bold text-slate-900 dark:text-white">{{ r.ivsdd }} mm</span>
+      </div>
+      <div class="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+        <span class="text-sm font-medium text-slate-700 dark:text-slate-300">IVSSD</span>
+        <span class="text-sm font-bold text-slate-900 dark:text-white">{{ r.ivssd }} mm</span>
+      </div>
+      <div class="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+        <span class="text-sm font-medium text-slate-700 dark:text-slate-300">LVDD</span>
+        <span class="text-sm font-bold text-slate-900 dark:text-white">{{ r.lvdd }} mm</span>
+      </div>
+      <div class="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+        <span class="text-sm font-medium text-slate-700 dark:text-slate-300">LVSD</span>
+        <span class="text-sm font-bold text-slate-900 dark:text-white">{{ r.lvsd }} mm</span>
+      </div>
+      <div class="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+        <span class="text-sm font-medium text-slate-700 dark:text-slate-300">LVPWDD</span>
+        <span class="text-sm font-bold text-slate-900 dark:text-white">{{ r.lvpwdd }} mm</span>
+      </div>
+      <div class="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+        <span class="text-sm font-medium text-slate-700 dark:text-slate-300">LPWSD</span>
+        <span class="text-sm font-bold text-slate-900 dark:text-white">{{ r.lpwsd }} mm</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Functional / Chambers -->
+  <div class="glass rounded-2xl p-6">
+    <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+      <span class="material-symbols-outlined text-green-500">monitor_heart</span>
+      Functional / Chambers
+    </h3>
+    <div class="space-y-3">
+      <div class="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+        <span class="text-sm font-medium text-slate-700 dark:text-slate-300">EF%</span>
+        <span class="text-sm font-bold text-slate-900 dark:text-white">{{ r.ef_percent }} %</span>
+      </div>
+      <div class="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+        <span class="text-sm font-medium text-slate-700 dark:text-slate-300">AOD</span>
+        <span class="text-sm font-bold text-slate-900 dark:text-white">{{ r.aod }} mm</span>
+      </div>
+      <div class="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+        <span class="text-sm font-medium text-slate-700 dark:text-slate-300">LAD</span>
+        <span class="text-sm font-bold text-slate-900 dark:text-white">{{ r.lad }} mm</span>
+      </div>
+      <div class="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+        <span class="text-sm font-medium text-slate-700 dark:text-slate-300">RAD</span>
+        <span class="text-sm font-bold text-slate-900 dark:text-white">{{ r.rad }} mm</span>
+      </div>
+      <div class="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+        <span class="text-sm font-medium text-slate-700 dark:text-slate-300">RVD</span>
+        <span class="text-sm font-bold text-slate-900 dark:text-white">{{ r.rvd }} mm</span>
+      </div>
+      <div class="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+        <span class="text-sm font-medium text-slate-700 dark:text-slate-300">TAPSE</span>
+        <span class="text-sm font-bold text-slate-900 dark:text-white">{{ r.tapse }} mm</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="glass rounded-2xl p-6 mb-6">
+  <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+    <span class="material-symbols-outlined text-purple-500">description</span>
+    Comment (Auto-Generated)
+  </h3>
+  <div class="p-4 bg-slate-50 dark:bg-slate-800 rounded-lg">
+    <pre class="text-slate-900 dark:text-white whitespace-pre-wrap" style="font-size:1.25rem; line-height:1.6;">{{ r.comment }}</pre>
+  </div>
+</div>
+
+<div class="glass rounded-2xl p-6 mb-6">
+  <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+    <span class="material-symbols-outlined text-orange-500">summarize</span>
+    Conclusion
+  </h3>
+  <div class="p-4 bg-slate-50 dark:bg-slate-800 rounded-lg">
+    <pre class="text-slate-900 dark:text-white whitespace-pre-wrap" style="font-size:1.25rem; line-height:1.65;">{{ r.conclusion }}</pre>
+  </div>
+</div>
+
+<div class="flex gap-3">
+  <a href="{% url 'demo:report_update' r.pk %}" class="btn-hover px-6 py-3 rounded-lg text-sm font-medium">Edit</a>
+  <a href="{% url 'demo:report_delete' r.pk %}" class="glass px-6 py-3 rounded-lg text-sm font-medium text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-900 transition-colors">Delete</a>
+  <a href="{% url 'demo:report_list' %}" class="glass px-6 py-3 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Back</a>
+</div>
+
+{% endblock %}

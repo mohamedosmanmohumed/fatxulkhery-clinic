@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+
+{% block title %}Expenses - Admin{% endblock %}
+
+{% block page_header %}Expense Tracking{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header and Actions -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h2 class="text-xl font-semibold text-slate-900 dark:text-white">Business Expenses</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Track and manage business expenses</p>
+        </div>
+        <a href="{% url 'demo:expense_create' %}" class="inline-flex items-center px-4 py-2 bg-primary text-white font-medium rounded-lg hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all duration-200">
+            <span class="material-symbols-outlined text-sm mr-1">add</span>
+            Add Expense
+        </a>
+    </div>
+
+    <!-- Filters -->
+    <div class="glass rounded-xl border border-slate-200 dark:border-slate-700 p-4">
+        <div class="flex flex-wrap items-center gap-4">
+            <!-- Date Filter -->
+            <div class="flex items-center gap-2">
+                <label class="text-sm font-medium text-slate-700 dark:text-slate-300">Period:</label>
+                <select id="date-filter" onchange="filterExpenses()" class="px-3 py-1.5 text-sm border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/50">
+                    <option value="today" {% if current_date_filter == 'today' %}selected{% endif %}>Today</option>
+                    <option value="week" {% if current_date_filter == 'week' %}selected{% endif %}>This Week</option>
+                    <option value="month" {% if current_date_filter == 'month' %}selected{% endif %}>This Month</option>
+                    <option value="custom" {% if current_date_filter == 'custom' %}selected{% endif %}>Custom Range</option>
+                </select>
+            </div>
+
+            <!-- Custom Date Range -->
+            <div id="custom-date-range" class="flex items-center gap-2 {% if current_date_filter != 'custom' %}hidden{% endif %}">
+                <input type="date" id="start-date" value="{{ start_date }}" class="px-3 py-1.5 text-sm border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/50">
+                <span class="text-slate-500 dark:text-slate-400">to</span>
+                <input type="date" id="end-date" value="{{ end_date }}" class="px-3 py-1.5 text-sm border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/50">
+                <button onclick="filterExpenses()" class="px-3 py-1.5 text-sm bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">
+                    Apply
+                </button>
+            </div>
+
+            <!-- Total Display -->
+            <div class="ml-auto">
+                <div class="text-sm text-slate-600 dark:text-slate-400">Total Expenses:</div>
+                <div class="text-lg font-bold text-slate-900 dark:text-white">${{ total_expenses|floatformat:2 }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Expenses Table -->
+    <div class="glass rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-slate-50 dark:bg-slate-800/50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Date</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Expense Name</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Amount</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Added By</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+                    {% for expense in expenses %}
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-900 dark:text-white">
+                            {{ expense.date|date:"M d, Y" }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-medium text-slate-900 dark:text-white">{{ expense.expense_name }}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-medium text-slate-900 dark:text-white">
+                                {% if expense.currency == 'USD' %}
+                                    ${{ expense.amount|floatformat:2 }}
+                                {% else %}
+                                    SLSH {{ expense.amount|floatformat:2 }}
+                                    <span class="text-xs text-slate-500 dark:text-slate-400 ml-2">
+                                        (rate: 1 USD = {{ expense.usd_to_slsh_rate|default:"-" }} SLSH)
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600 dark:text-slate-400">
+                            {% if expense.created_by %}
+                                {{ expense.created_by.get_full_name|default:expense.created_by.username }}
+                            {% else %}
+                                System
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <form method="post" action="{% url 'demo:expense_delete' expense.id %}" class="inline" onsubmit="return confirm('Are you sure you want to delete this expense?')">
+                                {% csrf_token %}
+                                <button type="submit" class="text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300 transition-colors">
+                                    <span class="material-symbols-outlined text-sm">delete</span>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="px-6 py-12 text-center">
+                            <div class="flex flex-col items-center">
+                                <span class="material-symbols-outlined text-4xl text-slate-400 dark:text-slate-600 mb-2">receipt_long</span>
+                                <p class="text-slate-600 dark:text-slate-400">No expenses found for the selected period</p>
+                                <a href="{% url 'demo:expense_create' %}" class="mt-2 inline-flex items-center px-3 py-1.5 bg-primary text-white text-sm font-medium rounded-lg hover:bg-primary/90 transition-colors">
+                                    <span class="material-symbols-outlined text-sm mr-1">add</span>
+                                    Add First Expense
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Income Statement Link -->
+    <div class="glass rounded-xl border border-slate-200 dark:border-slate-700 p-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <h3 class="text-lg font-medium text-slate-900 dark:text-white">Need a complete financial overview?</h3>
+                <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">View income statement with revenue and expenses analysis</p>
+            </div>
+            <a href="{% url 'demo:income_statement' %}" class="inline-flex items-center px-4 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all duration-200">
+                <span class="material-symbols-outlined text-sm mr-1">assessment</span>
+                Income Statement
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+function filterExpenses() {
+    const dateFilter = document.getElementById('date-filter').value;
+    const customDateRange = document.getElementById('custom-date-range');
+    
+    // Show/hide custom date range
+    if (dateFilter === 'custom') {
+        customDateRange.classList.remove('hidden');
+    } else {
+        customDateRange.classList.add('hidden');
+    }
+    
+    // Build URL
+    let url = new URL(window.location);
+    url.searchParams.set('date', dateFilter);
+    
+    if (dateFilter === 'custom') {
+        const startDate = document.getElementById('start-date').value;
+        const endDate = document.getElementById('end-date').value;
+        if (startDate) url.searchParams.set('start_date', startDate);
+        if (endDate) url.searchParams.set('end_date', endDate);
+    } else {
+        url.searchParams.delete('start_date');
+        url.searchParams.delete('end_date');
+    }
+    
+    window.location.href = url.toString();
+}
+
+// Handle date filter change
+document.getElementById('date-filter').addEventListener('change', filterExpenses);
+</script>
+{% endblock %}

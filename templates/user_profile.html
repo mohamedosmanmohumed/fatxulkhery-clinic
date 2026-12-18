@@ -1,0 +1,343 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Profile - Clinic Management System{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Profile Photo Upload */
+    .photo-upload {
+        position: relative;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .photo-upload:hover {
+        transform: scale(1.05);
+    }
+    
+    .photo-upload::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: rgba(0,0,0,0.3);
+        border-radius: 50%;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    
+    .photo-upload:hover::after {
+        opacity: 1;
+    }
+    
+    .photo-upload-icon {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        z-index: 10;
+    }
+    
+    .photo-upload:hover .photo-upload-icon {
+        opacity: 1;
+    }
+    
+    /* Input Focus Effects */
+    .input-glow:focus {
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1), 0 0 20px rgba(99, 102, 241, 0.15);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Main Content Area -->
+<div class="flex-1 overflow-y-auto p-4 lg:p-8">
+    <div class="max-w-4xl mx-auto">
+        <!-- Page Header -->
+        <div class="mb-8">
+            <div class="flex items-center gap-4 mb-4">
+                <div class="w-12 h-12 bg-gradient-to-br from-primary to-indigo-600 rounded-xl flex items-center justify-center">
+                    <span class="material-symbols-outlined text-white text-2xl">account_circle</span>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-bold text-slate-900 dark:text-white">My Profile</h1>
+                    <p class="text-slate-600 dark:text-slate-400">Update your personal information</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Profile Form Card -->
+        <div class="glass rounded-2xl p-6 lg:p-8 shadow-xl">
+            <form method="post" enctype="multipart/form-data" class="space-y-8">
+                {% csrf_token %}
+                
+                <!-- Profile Photo Section -->
+                <div class="flex flex-col items-center space-y-6">
+                    <div class="relative">
+                        {% if profile.profile_photo %}
+                            <div class="photo-upload">
+                                <img src="{{ profile.profile_photo.url }}" 
+                                     alt="Profile Photo" 
+                                     class="h-32 w-32 rounded-full object-cover border-4 border-white shadow-2xl">
+                                <label for="profile_photo_field" class="photo-upload-icon">
+                                    <span class="material-symbols-outlined text-white text-3xl">add_a_photo</span>
+                                </label>
+                                {{ form.profile_photo }}
+                            </div>
+                        {% else %}
+                            <div class="photo-upload">
+                                <div class="h-32 w-32 rounded-full bg-gradient-to-br from-indigo-400 to-purple-500 border-4 border-white shadow-2xl flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-white text-5xl">person</span>
+                                </div>
+                                <label for="profile_photo_field" class="photo-upload-icon">
+                                    <span class="material-symbols-outlined text-white text-3xl">add_a_photo</span>
+                                </label>
+                                {{ form.profile_photo }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">Click to upload or change your profile photo</p>
+                </div>
+                
+                <!-- User Information Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Full Name (Read-only from User model) -->
+                    <div class="space-y-2">
+                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                            Full Name
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <span class="material-symbols-outlined text-slate-400">person</span>
+                            </div>
+                            <input 
+                                type="text" 
+                                value="{{ profile.full_name }}"
+                                readonly
+                                class="input-glow w-full pl-10 pr-3 py-3 bg-slate-100 dark:bg-slate-700 border border-slate-300/50 dark:border-slate-600/50 rounded-xl text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none cursor-not-allowed"
+                            >
+                        </div>
+                    </div>
+                    
+                    <!-- Username (Read-only) -->
+                    <div class="space-y-2">
+                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                            Username
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <span class="material-symbols-outlined text-slate-400">badge</span>
+                            </div>
+                            <input 
+                                type="text" 
+                                value="{{ request.user.username }}"
+                                readonly
+                                class="input-glow w-full pl-10 pr-3 py-3 bg-slate-100 dark:bg-slate-700 border border-slate-300/50 dark:border-slate-600/50 rounded-xl text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none cursor-not-allowed"
+                            >
+                        </div>
+                    </div>
+                    
+                    <!-- Phone Number -->
+                    <div class="space-y-2">
+                        <label for="{{ form.phone.id_for_label }}" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                            Phone Number
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <span class="material-symbols-outlined text-slate-400">phone</span>
+                            </div>
+                            {{ form.phone }}
+                        </div>
+                    </div>
+                    
+                    <!-- Role (Read-only) -->
+                    <div class="space-y-2">
+                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                            Role
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <span class="material-symbols-outlined text-slate-400">work</span>
+                            </div>
+                            <input 
+                                type="text" 
+                                value="{{ profile.get_role_display }}"
+                                readonly
+                                class="input-glow w-full pl-10 pr-3 py-3 bg-slate-100 dark:bg-slate-700 border border-slate-300/50 dark:border-slate-600/50 rounded-xl text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none cursor-not-allowed"
+                            >
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Email Section -->
+                <div class="space-y-4">
+                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                        Email Address
+                        {% if profile.email_verified %}
+                            <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium text-emerald-800 bg-emerald-100 dark:bg-emerald-900 dark:text-emerald-200">
+                                <span class="material-symbols-outlined text-sm mr-1">verified</span>
+                                Verified
+                            </span>
+                        {% else %}
+                            <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium text-amber-800 bg-amber-100 dark:bg-amber-900 dark:text-amber-200">
+                                <span class="material-symbols-outlined text-sm mr-1">warning</span>
+                                Not Verified
+                            </span>
+                        {% endif %}
+                    </label>
+                    
+                    <!-- Current Email Display -->
+                    <div class="p-4 bg-slate-100 dark:bg-slate-700 rounded-xl">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="material-symbols-outlined text-slate-400">email</span>
+                                <div>
+                                    <p class="text-sm text-slate-600 dark:text-slate-300">
+                                        <strong>Current Email:</strong> 
+                                        {% if profile.email %}
+                                            {{ profile.email }}
+                                        {% else %}
+                                            {{ request.user.email|default:"Not set" }}
+                                        {% endif %}
+                                    </p>
+                                    {% if not profile.email_verified %}
+                                        <p class="text-xs text-amber-600 dark:text-amber-400 mt-1">
+                                            Email verification required for password reset
+                                        </p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Email Change Form -->
+                    {% if not profile.email_verified %}
+                        <div class="p-4 bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 rounded-xl">
+                            <h4 class="text-sm font-semibold text-indigo-900 dark:text-white mb-2">
+                                Update Email Address
+                            </h4>
+                            <p class="text-xs text-indigo-700 dark:text-indigo-300 mb-3">
+                                Enter your new email to receive a verification code
+                            </p>
+                            <div class="flex gap-3">
+                                <input 
+                                    type="email" 
+                                    id="new_email" 
+                                    name="new_email" 
+                                    required
+                                    class="flex-1 px-3 py-2 border border-indigo-300 dark:border-indigo-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-indigo-900 dark:text-white placeholder-indigo-400 dark:placeholder-indigo-500 text-sm"
+                                    placeholder="Enter your new email address"
+                                >
+                                <button 
+                                    type="submit" 
+                                    class="btn-hover px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors"
+                                >
+                                    <span class="flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-sm">send</span>
+                                        Send Code
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Address Section -->
+                <div class="space-y-2">
+                    <label for="{{ form.address.id_for_label }}" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                        Address <span class="text-slate-400">(Optional)</span>
+                    </label>
+                    <div class="relative">
+                        <div class="absolute top-3 left-3 pointer-events-none">
+                            <span class="material-symbols-outlined text-slate-400">location_on</span>
+                        </div>
+                        {{ form.address }}
+                    </div>
+                </div>
+                
+                <!-- Assigned Doctor (for reception staff only) -->
+                {% if profile.role == 'reception' %}
+                    <div class="space-y-2">
+                        <label for="{{ form.assigned_doctor.id_for_label }}" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                            Assigned Doctor
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <span class="material-symbols-outlined text-slate-400">medical_services</span>
+                            </div>
+                            {{ form.assigned_doctor }}
+                        </div>
+                    </div>
+                {% endif %}
+                
+                <!-- Action Buttons -->
+                <div class="flex items-center justify-between pt-6 border-t border-slate-200 dark:border-slate-700">
+                    <a href="{% url 'demo:dashboard' %}" class="text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors">
+                        <span class="flex items-center gap-2">
+                            <span class="material-symbols-outlined">arrow_back</span>
+                            Back to Dashboard
+                        </span>
+                    </a>
+                    <button 
+                        type="submit" 
+                        class="btn-hover px-6 py-3 bg-gradient-to-r from-primary to-indigo-600 text-white font-semibold rounded-xl hover:from-primary/90 hover:to-indigo-600/90 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]"
+                    >
+                        <span class="flex items-center gap-2">
+                            <span class="material-symbols-outlined">save</span>
+                            Save Changes
+                        </span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Add input animations
+    document.querySelectorAll('input, textarea, select').forEach(input => {
+        input.addEventListener('focus', function() {
+            this.parentElement.classList.add('scale-[1.02]');
+        });
+        
+        input.addEventListener('blur', function() {
+            this.parentElement.classList.remove('scale-[1.02]');
+        });
+    });
+    
+    // Form validation for phone number
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const phoneInput = document.querySelector('input[name="phone"]');
+        if (phoneInput && phoneInput.value) {
+            const phoneRegex = /^[\d\s\-\(\)\+]+$/;
+            if (!phoneRegex.test(phoneInput.value)) {
+                e.preventDefault();
+                showError('Please enter a valid phone number');
+                return;
+            }
+        }
+    });
+    
+    // Show error message
+    function showError(message) {
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'message-enter glass rounded-xl p-4 shadow-lg border bg-red-500/10 border-red-200 text-red-800 dark:bg-red-500/20 dark:border-red-800 dark:text-red-200 mb-4';
+        errorDiv.innerHTML = `
+            <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-lg">error</span>
+                <p class="text-sm font-medium">${message}</p>
+            </div>
+        `;
+        
+        const form = document.querySelector('form');
+        form.parentNode.insertBefore(errorDiv, form);
+        
+        setTimeout(() => {
+            errorDiv.style.animation = 'slideUp 0.3s ease-out reverse';
+            setTimeout(() => errorDiv.remove(), 300);
+        }, 3000);
+    }
+</script>
+{% endblock %}

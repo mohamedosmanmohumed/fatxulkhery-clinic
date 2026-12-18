@@ -1,0 +1,1184 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Payment - Finance{% endblock %}
+
+{% block page_header %}Create Payment{% endblock %}
+
+{% block sidebar %}
+<!-- Remove sidebar for payment page -->
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Completely hide sidebar for payment page */
+    aside {
+        display: none !important;
+    }
+    
+    /* Make main content full width */
+    main.flex-1 {
+        margin-left: 0 !important;
+        max-width: 100% !important;
+    }
+    
+    /* Hide mobile menu button since no sidebar */
+    .lg\\:flex {
+        display: none !important;
+    }
+    
+    /* Override main content area for full-width payment page */
+    .flex-1.p-4.lg\\:p-6.overflow-y-auto {
+        padding: 0 !important;
+    }
+    
+    .inventory-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 1rem;
+        max-height: 600px;
+        overflow-y: auto;
+        padding: 1rem;
+    }
+    
+    .inventory-item {
+        border: 2px solid #e2e8f0;
+        border-radius: 0.75rem;
+        padding: 1rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        background: white;
+    }
+    
+    .inventory-item:hover {
+        border-color: #3b82f6;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+    }
+    
+    .inventory-item.selected {
+        border-color: #3b82f6;
+        background: #eff6ff;
+    }
+    
+    .inventory-thumbnail {
+        width: 50px;
+        height: 50px;
+        object-fit: cover;
+        border-radius: 0.5rem;
+        margin: 0 auto 0.5rem;
+    }
+    
+    .cart-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .cart-item:last-child {
+        border-bottom: none;
+    }
+    
+    .quantity-controls {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .quantity-btn {
+        width: 24px;
+        height: 24px;
+        border: 1px solid #d1d5db;
+        background: white;
+        border-radius: 0.25rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.875rem;
+    }
+    
+    .quantity-btn:hover {
+        background: #f3f4f6;
+    }
+    
+    .quantity-input {
+        width: 50px;
+        text-align: center;
+        border: 1px solid #d1d5db;
+        border-radius: 0.25rem;
+        padding: 0.25rem;
+        background: white;
+        color: #0f172a;
+    }
+    
+    .calculation-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 1rem;
+        padding: 1.5rem;
+    }
+    
+    .calc-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.75rem;
+    }
+    
+    .calc-row.total {
+        border-top: 2px solid rgba(255, 255, 255, 0.3);
+        padding-top: 0.75rem;
+        font-weight: bold;
+        font-size: 1.125rem;
+    }
+    
+    .calc-row.remaining {
+        color: #fbbf24;
+        font-weight: bold;
+    }
+    
+    .payment-method-fields {
+        display: none;
+    }
+    
+    .payment-method-fields.active {
+        display: block;
+    }
+    
+    .dark .inventory-item {
+        background: #1f2937;
+        border-color: #374151;
+    }
+    
+    .dark .inventory-item:hover {
+        border-color: #3b82f6;
+    }
+    
+    .dark .inventory-item.selected {
+        background: #1e3a8a;
+        border-color: #3b82f6;
+    }
+
+    .dark .cart-item {
+        border-bottom-color: #334155;
+    }
+
+    .dark .quantity-btn {
+        border-color: #475569;
+        background: #1e293b;
+        color: #e2e8f0;
+    }
+
+    .dark .quantity-btn:hover {
+        background: #334155;
+    }
+
+    .dark .quantity-input {
+        border-color: #475569;
+        background: #0f172a;
+        color: #f8fafc;
+    }
+    
+    /* Optimize text for smaller items */
+    .inventory-item .text-sm {
+        font-size: 0.75rem !important;
+    }
+    
+    .inventory-item .text-xs {
+        font-size: 0.625rem !important;
+    }
+    
+    .inventory-item .font-bold {
+        font-size: 0.875rem !important;
+    }
+    
+    /* Category filter styles */
+    .category-filter {
+        transition: all 0.2s ease-in-out;
+        cursor: pointer;
+        border: 1px solid transparent;
+    }
+    
+    .category-filter:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    .category-filter.active {
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+    }
+    
+    /* Search input styles */
+    #inventory-search:focus {
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    }
+    
+    /* Discount field indicators */
+    .discount-calculated {
+        background-color: #f0f9ff !important;
+        border-color: #3b82f6 !important;
+        position: relative;
+    }
+    
+    .discount-calculated::after {
+        content: "📊";
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 12px;
+        opacity: 0.7;
+    }
+    
+    .dark .discount-calculated {
+        background-color: #1e3a8a !important;
+        border-color: #3b82f6 !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-50 dark:bg-slate-900">
+    <div class="max-w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold text-slate-900 dark:text-white">Create Payment</h1>
+                    <p class="text-slate-600 dark:text-slate-400">Process customer payments and manage sales</p>
+                </div>
+                <a href="{% url 'demo:dashboard' %}" class="bg-slate-600 hover:bg-slate-700 text-white font-medium py-2 px-4 rounded-xl transition-colors duration-200 flex items-center gap-2">
+                    <span class="material-symbols-outlined">arrow_back</span>
+                    Back to Dashboard
+                </a>
+            </div>
+        </div>
+
+        <form id="payment-form" method="post" data-exchange-rate="{% if exchange_rate %}{{ exchange_rate.usd_to_slsh }}{% else %}11000{% endif %}">
+            {% csrf_token %}
+            
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+                <!-- Left Column: Customer Info & Payment Details (40%) -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Customer Information -->
+                    <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-6">
+                        <h2 class="text-lg font-semibold text-slate-900 dark:text-white mb-4">Customer Information</h2>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="{{ form.customer_name.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                    Customer Name <span class="text-red-500">*</span>
+                                </label>
+                                {{ form.customer_name }}
+                                {% if form.customer_name.errors %}
+                                    <div class="mt-1 text-sm text-red-600 dark:text-red-400">
+                                        {% for error in form.customer_name.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div>
+                                <label for="{{ form.phone_number.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                    Phone Number <span class="text-red-500">*</span>
+                                </label>
+                                {{ form.phone_number }}
+                                {% if form.phone_number.errors %}
+                                    <div class="mt-1 text-sm text-red-600 dark:text-red-400">
+                                        {% for error in form.phone_number.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <label for="{{ form.payment_method.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                Payment Method <span class="text-red-500">*</span>
+                            </label>
+                            {{ form.payment_method }}
+                            {% if form.payment_method.errors %}
+                                <div class="mt-1 text-sm text-red-600 dark:text-red-400">
+                                    {% for error in form.payment_method.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Hybrid Payment Fields -->
+                        <div id="hybrid-payment-fields" class="payment-method-fields mt-4">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                    <label for="{{ form.cash_amount.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                        Cash Amount
+                                    </label>
+                                    {{ form.cash_amount }}
+                                </div>
+                                <div>
+                                    <label for="{{ form.zaad_amount.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                        Zaad Amount
+                                    </label>
+                                    {{ form.zaad_amount }}
+                                </div>
+                                <div>
+                                    <label for="{{ form.edahab_amount.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                        Edahab Amount
+                                    </label>
+                                    {{ form.edahab_amount }}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <label for="{{ form.promise_date.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                Promise Date <span class="text-slate-400">(Required if amount paid < total)</span>
+                            </label>
+                            {{ form.promise_date }}
+                            {% if form.promise_date.errors %}
+                                <div class="mt-1 text-sm text-red-600 dark:text-red-400">
+                                    {% for error in form.promise_date.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Pricing & Calculations -->
+                    <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-6">
+                        <h2 class="text-lg font-semibold text-slate-900 dark:text-white mb-4">Pricing & Calculations</h2>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="{{ form.discount_percentage.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                    Discount (%)
+                                    <span class="text-xs text-blue-600 dark:text-blue-400 ml-1">Auto-calculates amount</span>
+                                </label>
+                                {{ form.discount_percentage }}
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Enter percentage to auto-calculate amount</p>
+                            </div>
+                            <div>
+                                <label for="{{ form.discount_amount.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                    Discount Amount ($)
+                                    <span class="text-xs text-blue-600 dark:text-blue-400 ml-1">Auto-calculates %</span>
+                                </label>
+                                {{ form.discount_amount }}
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Enter amount to auto-calculate percentage</p>
+                            </div>
+                            <div>
+                                <label for="{{ form.vat_percentage.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                    VAT %
+                                </label>
+                                {{ form.vat_percentage }}
+                            </div>
+                            <div>
+                                <label for="{{ form.amount_paid.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                    Amount Paid
+                                </label>
+                                {{ form.amount_paid }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Remarks -->
+                    <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-6">
+                        <h2 class="text-lg font-semibold text-slate-900 dark:text-white mb-4">Remarks</h2>
+                        {{ form.remarks }}
+                    </div>
+                </div>
+
+                <!-- Right Column: Inventory Selection & Cart (60%) -->
+                <div class="lg:col-span-3 space-y-6">
+                    <!-- Inventory Selection -->
+                    <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-6">
+                        <h2 class="text-lg font-semibold text-slate-900 dark:text-white mb-4">Select Items</h2>
+                        
+                        <!-- Search and Filters -->
+                        <div class="mb-4 space-y-3">
+                            <!-- Search Bar -->
+                            <div class="relative">
+                                <input type="text" id="inventory-search" placeholder="Search inventory items..." 
+                                       class="w-full pl-10 pr-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <span class="material-symbols-outlined text-slate-400">search</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Category Filters -->
+                            <div class="flex flex-wrap gap-2">
+                                <button class="category-filter active px-3 py-1 text-xs font-medium rounded-full bg-primary text-white" data-category="all">
+                                    All Items
+                                </button>
+                                <button class="category-filter px-3 py-1 text-xs font-medium rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-600" data-category="box">
+                                    Box Only
+                                </button>
+                                <button class="category-filter px-3 py-1 text-xs font-medium rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-600" data-category="unit">
+                                    Tablets/Capsules
+                                </button>
+                                <button class="category-filter px-3 py-1 text-xs font-medium rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-600" data-category="liquid">
+                                    Liquid
+                                </button>
+                                <button class="category-filter px-3 py-1 text-xs font-medium rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-600" data-category="injection">
+                                    Injections
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="inventory-grid" id="inventory-grid">
+                            {% for item in inventory_items %}
+                            <div class="inventory-item" data-item-id="{{ item.id }}" 
+                                 data-name="{{ item.name }}" 
+                                 data-price="{{ item.unit_price_display }}"
+                                 data-unit-type="{{ item.unit_type }}"
+                                 data-price-label="{{ item.price_label }}"
+                                 data-thumbnail="{{ item.thumbnail_url }}"
+                                 data-available="{{ item.available_quantity }}"
+                                 data-sell-by-unit="{{ item.sell_by_unit }}"
+                                 data-units-per-box="{{ item.units_per_box }}">
+                                <div class="relative w-fit mx-auto mb-2">
+                                    <img src="{{ item.thumbnail_url }}" alt="{{ item.name }}" class="inventory-thumbnail mb-0">
+                                    <span class="absolute -bottom-1 -right-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold border
+                                                 {% if item.available_quantity|default:0|add:0 <= 0 %}
+                                                     bg-red-600 text-white border-red-700
+                                                 {% elif item.available_quantity|default:0|add:0 <= 5 %}
+                                                     bg-amber-500 text-white border-amber-600
+                                                 {% else %}
+                                                     bg-emerald-600 text-white border-emerald-700
+                                                 {% endif %}">
+                                        Stock: {{ item.available_quantity }}
+                                    </span>
+                                </div>
+                                <div class="text-sm font-medium text-slate-900 dark:text-white">{{ item.name }}</div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400">{{ item.price_label }}</div>
+                                <div class="text-sm font-bold text-blue-600 dark:text-blue-400">${{ item.unit_price_display|floatformat:2 }}</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <!-- No results message -->
+                        <div id="no-results" class="hidden text-center py-8">
+                            <span class="material-symbols-outlined text-4xl text-slate-300 dark:text-slate-600 mb-2">search_off</span>
+                            <p class="text-slate-600 dark:text-slate-400">No items found matching your criteria</p>
+                            <p class="text-sm text-slate-500 dark:text-slate-500 mt-1">Try adjusting your search or filters</p>
+                        </div>
+                    </div>
+
+                    <!-- Shopping Cart -->
+                    <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-6">
+                        <h2 class="text-lg font-semibold text-slate-900 dark:text-white mb-4">Selected Items</h2>
+                        
+                        <div id="cart-items" class="space-y-2 mb-4">
+                            <!-- Cart items will be added here dynamically -->
+                            <div class="text-center text-slate-500 dark:text-slate-400 py-8">
+                                No items selected
+                            </div>
+                        </div>
+                        
+                        <!-- Custom Services Section -->
+                        <div class="border-t border-slate-200 dark:border-slate-700 pt-4 mb-4">
+                            <h3 class="text-md font-medium text-slate-900 dark:text-white mb-3">Custom Services</h3>
+                            <div id="custom-services" class="space-y-2 mb-3">
+                                <!-- Custom services will be added here dynamically -->
+                            </div>
+                            <div class="flex gap-2">
+                                <button type="button" onclick="addCustomService()" class="inline-flex items-center px-3 py-1.5 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition-colors">
+                                    <span class="material-symbols-outlined text-sm mr-1">add</span>
+                                    Add Custom Service
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Exchange Rate Info -->
+                        <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4 mb-4">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-blue-600 dark:text-blue-400">currency_exchange</span>
+                                    <span class="text-sm font-medium text-blue-900 dark:text-blue-100">Today's Exchange Rate</span>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-lg font-bold text-blue-900 dark:text-blue-100" id="current-rate">{% if exchange_rate %}{{ exchange_rate.usd_to_slsh|floatformat:2 }}{% else %}11000.00{% endif %}</div>
+                                    <div class="text-xs text-blue-700 dark:text-blue-300">SLSH per USD</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Payment Calculations Card -->
+                        <div class="calculation-card">
+                            <div class="calc-row">
+                                <span>Subtotal:</span>
+                                <span id="subtotal">$0.00</span>
+                                <span id="subtotal-slsh" class="text-sm font-semibold tabular-nums text-white">0 SLSH</span>
+                            </div>
+                            <div class="calc-row">
+                                <span>VAT:</span>
+                                <span id="vat">$0.00</span>
+                                <span id="vat-slsh" class="text-sm font-semibold tabular-nums text-white">0 SLSH</span>
+                            </div>
+                            <div class="calc-row">
+                                <span>Discount:</span>
+                                <span id="discount" class="text-red-200">-$0.00</span>
+                                <span id="discount-slsh" class="text-sm font-semibold tabular-nums text-white">0 SLSH</span>
+                            </div>
+                            <div class="calc-row total">
+                                <span>Total:</span>
+                                <span id="total">$0.00</span>
+                                <span id="total-slsh" class="text-base font-bold tabular-nums text-white">0 SLSH</span>
+                            </div>
+                            <div class="calc-row">
+                                <span>Amount Paid:</span>
+                                <span id="amount-paid">$0.00</span>
+                                <span id="amount-paid-slsh" class="text-sm font-semibold tabular-nums text-white">0 SLSH</span>
+                            </div>
+                            <div class="calc-row remaining">
+                                <span>Remaining:</span>
+                                <span id="remaining">$0.00</span>
+                                <span id="remaining-slsh" class="text-base font-bold tabular-nums text-white">0 SLSH</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-xl transition-colors duration-200">
+                        Process Payment
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Quantity Modal -->
+<div id="quantity-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+    <div class="bg-white dark:bg-slate-800 rounded-xl p-6 max-w-md w-full mx-4">
+        <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4">Enter Quantity</h3>
+        <div class="mb-4">
+            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                Quantity
+            </label>
+            <input type="number" id="modal-quantity-input" min="1" class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" autocomplete="off">
+        </div>
+        <div class="flex gap-3">
+            <button id="confirm-quantity" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg">
+                Add to Cart
+            </button>
+            <button id="cancel-quantity" class="flex-1 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-200 font-medium py-2 px-4 rounded-lg">
+                Cancel
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Cart management
+let cart = [];
+let currentItem = null;
+let customServices = [];
+let customServiceIdCounter = 1;
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    setupInventoryGrid();
+    setupPaymentMethodToggle();
+    setupCalculations();
+    setupQuantityModal();
+    setupFormSubmission();
+});
+
+function setupInventoryGrid() {
+    const items = document.querySelectorAll('.inventory-item');
+    
+    items.forEach(item => {
+        item.addEventListener('click', function() {
+            currentItem = {
+                id: this.dataset.itemId,
+                name: this.dataset.name,
+                price: parseFloat(this.dataset.price),
+                unitType: this.dataset.unitType,
+                priceLabel: this.dataset.priceLabel,
+                thumbnail: this.dataset.thumbnail,
+                available: parseInt(this.dataset.available),
+                sellByUnit: this.dataset.sellByUnit === 'true',
+                unitsPerBox: parseInt(this.dataset.unitsPerBox)
+            };
+            
+            showQuantityModal();
+        });
+    });
+    
+    // Setup search and filters
+    setupSearchAndFilters();
+}
+
+function setupSearchAndFilters() {
+    const searchInput = document.getElementById('inventory-search');
+    const categoryFilters = document.querySelectorAll('.category-filter');
+    const inventoryItems = document.querySelectorAll('.inventory-item');
+    
+    // Search functionality
+    searchInput.addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
+        const activeCategory = document.querySelector('.category-filter.active').dataset.category;
+        
+        filterInventoryItems(searchTerm, activeCategory);
+    });
+    
+    // Category filter functionality
+    categoryFilters.forEach(filter => {
+        filter.addEventListener('click', function() {
+            // Remove active class from all filters
+            categoryFilters.forEach(f => {
+                f.classList.remove('active', 'bg-primary', 'text-white');
+                f.classList.add('bg-slate-200', 'dark:bg-slate-700', 'text-slate-700', 'dark:text-slate-300');
+            });
+            
+            // Add active class to clicked filter
+            this.classList.add('active', 'bg-primary', 'text-white');
+            this.classList.remove('bg-slate-200', 'dark:bg-slate-700', 'text-slate-700', 'dark:text-slate-300');
+            
+            // Apply filter
+            const searchTerm = searchInput.value.toLowerCase();
+            const activeCategory = this.dataset.category;
+            filterInventoryItems(searchTerm, activeCategory);
+        });
+    });
+}
+
+function filterInventoryItems(searchTerm, category) {
+    const inventoryItems = document.querySelectorAll('.inventory-item');
+    const noResultsMessage = document.getElementById('no-results');
+    const inventoryGrid = document.getElementById('inventory-grid');
+    
+    let visibleItems = 0;
+    
+    inventoryItems.forEach(item => {
+        const name = item.dataset.name.toLowerCase();
+        const unitType = item.dataset.unitType;
+        
+        // Check if item matches search term
+        const matchesSearch = searchTerm === '' || name.includes(searchTerm);
+        
+        // Check if item matches category
+        let matchesCategory = true;
+        if (category !== 'all') {
+            matchesCategory = unitType === category;
+        }
+        
+        // Show or hide item based on filters
+        if (matchesSearch && matchesCategory) {
+            item.style.display = 'block';
+            visibleItems++;
+        } else {
+            item.style.display = 'none';
+        }
+    });
+    
+    // Show/hide no results message
+    if (visibleItems === 0) {
+        inventoryGrid.classList.add('hidden');
+        noResultsMessage.classList.remove('hidden');
+    } else {
+        inventoryGrid.classList.remove('hidden');
+        noResultsMessage.classList.add('hidden');
+    }
+}
+
+function setupPaymentMethodToggle() {
+    const paymentMethod = document.getElementById('{{ form.payment_method.id_for_label }}');
+    const hybridFields = document.getElementById('hybrid-payment-fields');
+    const amountPaid = document.getElementById('{{ form.amount_paid.id_for_label }}');
+    
+    function togglePaymentFields() {
+        const method = paymentMethod.value;
+        
+        if (method === 'hybrid') {
+            hybridFields.classList.add('active');
+            // Keep Amount Paid visible, but lock manual editing for hybrid mode.
+            amountPaid.readOnly = true;
+            amountPaid.classList.add('bg-slate-100', 'dark:bg-slate-700', 'cursor-not-allowed');
+        } else {
+            hybridFields.classList.remove('active');
+            amountPaid.readOnly = false;
+            amountPaid.classList.remove('bg-slate-100', 'dark:bg-slate-700', 'cursor-not-allowed');
+        }
+    }
+    
+    paymentMethod.addEventListener('change', togglePaymentFields);
+    togglePaymentFields(); // Initial state
+}
+
+function setupCalculations() {
+    const discountPercentage = document.getElementById('{{ form.discount_percentage.id_for_label }}');
+    const discountAmount = document.getElementById('{{ form.discount_amount.id_for_label }}');
+    const vatPercentage = document.getElementById('{{ form.vat_percentage.id_for_label }}');
+    const amountPaid = document.getElementById('{{ form.amount_paid.id_for_label }}');
+    const cashAmount = document.getElementById('{{ form.cash_amount.id_for_label }}');
+    const zaadAmount = document.getElementById('{{ form.zaad_amount.id_for_label }}');
+    const edahabAmount = document.getElementById('{{ form.edahab_amount.id_for_label }}');
+    let syncingDiscountFields = false;
+
+    function formatSlsh(value) {
+        const sign = value < 0 ? '-' : '';
+        const roundedUpToThousand = Math.ceil(Math.abs(value) / 1000) * 1000;
+        return `${sign}${roundedUpToThousand.toLocaleString('en-US')}`;
+    }
+    
+    function updateCalculations() {
+        // Calculate subtotal from cart items
+        const cartSubtotal = cart.reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0);
+        
+        // Add custom services subtotal
+        const customServicesSubtotal = customServices.reduce((sum, service) => sum + service.price, 0);
+        
+        const subtotal = cartSubtotal + customServicesSubtotal;
+
+        // Calculate VAT first
+        const vat = subtotal * (parseFloat(vatPercentage.value) / 100);
+        const totalBeforeDiscount = subtotal + vat;
+
+        // Calculate discount after VAT
+        let discount = 0;
+        if (discountAmount.value && parseFloat(discountAmount.value) > 0) {
+            // Fixed amount discount
+            discount = parseFloat(discountAmount.value);
+        } else if (discountPercentage.value && parseFloat(discountPercentage.value) > 0) {
+            // Percentage discount on total before discount
+            discount = totalBeforeDiscount * (parseFloat(discountPercentage.value) / 100);
+        }
+
+        // Calculate total after discount
+        const total = totalBeforeDiscount - discount;
+        
+        // Calculate amount paid
+        let paid = 0;
+        const paymentMethod = document.getElementById('{{ form.payment_method.id_for_label }}').value;
+        
+        if (paymentMethod === 'hybrid') {
+            paid = (parseFloat(cashAmount.value) || 0) + 
+                   (parseFloat(zaadAmount.value) || 0) + 
+                   (parseFloat(edahabAmount.value) || 0);
+            amountPaid.value = paid.toFixed(2);
+        } else {
+            paid = parseFloat(amountPaid.value) || 0;
+        }
+        
+        // Calculate remaining
+        const remaining = total - paid;
+        
+        // Get exchange rate from form data attribute
+        const form = document.getElementById('payment-form');
+        const exchangeRate = parseFloat(form.dataset.exchangeRate) || 11000;
+        
+        // Calculate SLSH values
+        const subtotalSlsh = subtotal * exchangeRate;
+        const discountSlsh = discount * exchangeRate;
+        const vatSlsh = vat * exchangeRate;
+        const totalSlsh = total * exchangeRate;
+        const paidSlsh = paid * exchangeRate;
+        const remainingSlsh = remaining * exchangeRate;
+        
+        // Update display
+        document.getElementById('subtotal').textContent = `$${subtotal.toFixed(2)}`;
+        document.getElementById('subtotal-slsh').textContent = `${formatSlsh(subtotalSlsh)} SLSH`;
+        
+        document.getElementById('discount').textContent = `-$${discount.toFixed(2)}`;
+        document.getElementById('discount-slsh').textContent = `-${formatSlsh(discountSlsh)} SLSH`;
+        
+        document.getElementById('vat').textContent = `$${vat.toFixed(2)}`;
+        document.getElementById('vat-slsh').textContent = `${formatSlsh(vatSlsh)} SLSH`;
+        
+        document.getElementById('total').textContent = `$${total.toFixed(2)}`;
+        document.getElementById('total-slsh').textContent = `${formatSlsh(totalSlsh)} SLSH`;
+        
+        document.getElementById('amount-paid').textContent = `$${paid.toFixed(2)}`;
+        document.getElementById('amount-paid-slsh').textContent = `${formatSlsh(paidSlsh)} SLSH`;
+        
+        document.getElementById('remaining').textContent = `$${remaining.toFixed(2)}`;
+        document.getElementById('remaining-slsh').textContent = `${formatSlsh(remainingSlsh)} SLSH`;
+    }
+    
+    // Add event listeners
+    [discountPercentage, discountAmount, vatPercentage, amountPaid, cashAmount, zaadAmount, edahabAmount].forEach(field => {
+        field.addEventListener('input', updateCalculations);
+    });
+    
+    // Add special event listeners for discount fields
+    discountPercentage.addEventListener('input', function() {
+        if (syncingDiscountFields) return;
+        const percentage = parseFloat(this.value) || 0;
+        const subtotal = calculateSubtotal();
+        const vatRate = parseFloat(vatPercentage.value) || 0;
+        const totalBeforeDiscount = subtotal + (subtotal * vatRate / 100);
+        
+        // Remove visual indicators
+        discountAmount.classList.remove('discount-calculated');
+        discountPercentage.classList.remove('discount-calculated');
+        
+        syncingDiscountFields = true;
+        if (this.value === '' || this.value === '0') {
+            // Clear amount field if percentage is cleared or set to 0
+            discountAmount.value = '';
+        } else if (totalBeforeDiscount > 0 && percentage > 0) {
+            // Calculate amount from percentage
+            const amount = (totalBeforeDiscount * percentage) / 100;
+            discountAmount.value = amount.toFixed(2);
+            // Add visual indicator to amount field
+            discountAmount.classList.add('discount-calculated');
+        }
+        syncingDiscountFields = false;
+        updateCalculations();
+    });
+    
+    discountAmount.addEventListener('input', function() {
+        if (syncingDiscountFields) return;
+        const amount = parseFloat(this.value) || 0;
+        const subtotal = calculateSubtotal();
+        const vatRate = parseFloat(vatPercentage.value) || 0;
+        const totalBeforeDiscount = subtotal + (subtotal * vatRate / 100);
+        
+        // Remove visual indicators
+        discountAmount.classList.remove('discount-calculated');
+        discountPercentage.classList.remove('discount-calculated');
+        
+        syncingDiscountFields = true;
+        if (this.value === '' || this.value === '0') {
+            // Clear percentage field if amount is cleared or set to 0
+            discountPercentage.value = '';
+        } else if (totalBeforeDiscount > 0 && amount > 0) {
+            // Calculate percentage from amount
+            const percentage = (amount / totalBeforeDiscount) * 100;
+            discountPercentage.value = percentage.toFixed(2);
+            // Add visual indicator to percentage field
+            discountPercentage.classList.add('discount-calculated');
+        }
+        syncingDiscountFields = false;
+        updateCalculations();
+    });
+    
+    // Helper function to calculate subtotal
+    function calculateSubtotal() {
+        let subtotal = 0;
+        cart.forEach(item => {
+            subtotal += item.unitPrice * item.quantity;
+        });
+        return subtotal;
+    }
+    
+    // Update calculations when cart changes
+    window.updateCalculations = updateCalculations;
+}
+
+function setupQuantityModal() {
+    const modal = document.getElementById('quantity-modal');
+    const input = document.getElementById('modal-quantity-input');
+    const confirmBtn = document.getElementById('confirm-quantity');
+    const cancelBtn = document.getElementById('cancel-quantity');
+    
+    confirmBtn.addEventListener('click', function() {
+        const quantity = parseInt(input.value);
+        
+        if (quantity > 0 && quantity <= currentItem.available) {
+            addToCart(currentItem, quantity);
+            modal.classList.add('hidden');
+            input.value = '';
+        } else {
+            alert(`Please enter a quantity between 1 and ${currentItem.available}`);
+        }
+    });
+    
+    cancelBtn.addEventListener('click', function() {
+        modal.classList.add('hidden');
+        input.value = '';
+    });
+}
+
+function showQuantityModal() {
+    const modal = document.getElementById('quantity-modal');
+    const input = document.getElementById('modal-quantity-input');
+    
+    // Set max quantity
+    input.max = currentItem.available;
+    input.value = 1;
+    
+    // Show modal
+    modal.classList.remove('hidden');
+    
+    // Focus on input with a small delay to ensure modal is fully visible
+    setTimeout(() => {
+        input.focus();
+        input.select();
+    }, 100);
+}
+
+function addToCart(item, quantity) {
+    // Check if item already in cart
+    const existingIndex = cart.findIndex(cartItem => cartItem.id === item.id);
+    
+    if (existingIndex !== -1) {
+        // Update existing item
+        const desired = cart[existingIndex].quantity + quantity;
+        const maxAvail = cart[existingIndex].available ?? item.available;
+        if (maxAvail != null && desired > maxAvail) {
+            alert(`Stock not available. Max available for "${item.name}" is ${maxAvail}.`);
+            cart[existingIndex].quantity = maxAvail;
+        } else {
+            cart[existingIndex].quantity = desired;
+        }
+    } else {
+        // Add new item
+        if (item.available != null && quantity > item.available) {
+            alert(`Stock not available. Max available for "${item.name}" is ${item.available}.`);
+            quantity = item.available;
+        }
+        cart.push({
+            id: item.id,
+            name: item.name,
+            unitPrice: item.price,
+            priceLabel: item.priceLabel,
+            thumbnail: item.thumbnail,
+            quantity: quantity,
+            available: item.available
+        });
+    }
+    
+    updateCartDisplay();
+    window.updateCalculations();
+}
+
+function updateCartDisplay() {
+    const cartContainer = document.getElementById('cart-items');
+    
+    if (cart.length === 0) {
+        cartContainer.innerHTML = '<div class="text-center text-slate-500 dark:text-slate-400 py-8">No items selected</div>';
+        return;
+    }
+    
+    cartContainer.innerHTML = cart.map(item => `
+        <div class="cart-item">
+            <div class="flex items-center gap-3">
+                <img src="${item.thumbnail}" alt="${item.name}" class="w-10 h-10 rounded object-cover">
+                <div>
+                    <div class="font-medium text-slate-900 dark:text-white">${item.name}</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400">${item.priceLabel}</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="text-right">
+                    <div class="font-medium text-slate-900 dark:text-white">$${item.unitPrice.toFixed(2)}</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400">each</div>
+                </div>
+                <div class="quantity-controls">
+                    <button type="button" class="quantity-btn" onclick="updateQuantity('${item.id}', -1)">-</button>
+                    <input type="number" value="${item.quantity}" min="1" class="quantity-input" 
+                           onchange="setQuantity('${item.id}', this.value)" readonly>
+                    <button type="button" class="quantity-btn" onclick="updateQuantity('${item.id}', 1)">+</button>
+                </div>
+                <div class="text-right">
+                    <div class="font-medium text-slate-900 dark:text-white">$${(item.quantity * item.unitPrice).toFixed(2)}</div>
+                    <button type="button" onclick="removeFromCart('${item.id}')" class="text-red-500 hover:text-red-700 text-sm">
+                        Remove
+                    </button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function updateQuantity(itemId, change) {
+    const item = cart.find(cartItem => cartItem.id == itemId);
+    if (item) {
+        const newQuantity = item.quantity + change;
+        if (newQuantity <= 0) return;
+        const maxAvail = item.available;
+        if (maxAvail != null && newQuantity > maxAvail) {
+            alert(`Stock not available. Max available for "${item.name}" is ${maxAvail}.`);
+            item.quantity = maxAvail;
+        } else {
+            item.quantity = newQuantity;
+        }
+        updateCartDisplay();
+        window.updateCalculations();
+    }
+}
+
+function setQuantity(itemId, quantity) {
+    const item = cart.find(cartItem => cartItem.id == itemId);
+    if (item && quantity > 0) {
+        const q = parseInt(quantity);
+        const maxAvail = item.available;
+        if (maxAvail != null && q > maxAvail) {
+            alert(`Stock not available. Max available for "${item.name}" is ${maxAvail}.`);
+            item.quantity = maxAvail;
+        } else {
+            item.quantity = q;
+        }
+        updateCartDisplay();
+        window.updateCalculations();
+    }
+}
+
+function removeFromCart(itemId) {
+    cart = cart.filter(item => item.id != itemId);
+    updateCartDisplay();
+    window.updateCalculations();
+}
+
+// Custom Service Functions
+function addCustomService() {
+    const serviceId = `custom_${customServiceIdCounter++}`;
+    const service = {
+        id: serviceId,
+        name: '',
+        price: 0
+    };
+    
+    customServices.push(service);
+    updateCustomServicesDisplay();
+    window.updateCalculations();
+}
+
+function updateCustomServicesDisplay() {
+    const container = document.getElementById('custom-services');
+    
+    if (customServices.length === 0) {
+        container.innerHTML = '';
+        return;
+    }
+    
+    container.innerHTML = customServices.map(service => `
+        <div class="flex items-center gap-2 p-2 bg-slate-50 dark:bg-slate-700/50 rounded-lg" id="service-${service.id}">
+            <input type="text" 
+                   placeholder="Service name" 
+                   value="${service.name}"
+                   onchange="updateCustomService('${service.id}', 'name', this.value)"
+                   class="flex-1 px-2 py-1 text-sm border border-slate-300 dark:border-slate-600 rounded bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-blue-500">
+            <div class="flex items-center gap-1">
+                <span class="text-slate-500 dark:text-slate-400 text-sm">$</span>
+                <input type="number" 
+                       placeholder="0.00" 
+                       value="${service.price}"
+                       min="0"
+                       step="0.01"
+                       onchange="updateCustomService('${service.id}', 'price', parseFloat(this.value) || 0)"
+                       class="w-20 px-2 py-1 text-sm border border-slate-300 dark:border-slate-600 rounded bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-blue-500">
+            </div>
+            <button type="button" 
+                    onclick="removeCustomService('${service.id}')"
+                    class="p-1 text-red-500 hover:text-red-700 transition-colors">
+                <span class="material-symbols-outlined text-sm">close</span>
+            </button>
+        </div>
+    `).join('');
+}
+
+function updateCustomService(serviceId, field, value) {
+    const service = customServices.find(s => s.id === serviceId);
+    if (service) {
+        service[field] = value;
+        window.updateCalculations();
+    }
+}
+
+function removeCustomService(serviceId) {
+    customServices = customServices.filter(s => s.id !== serviceId);
+    updateCustomServicesDisplay();
+    window.updateCalculations();
+}
+
+function setupFormSubmission() {
+    const form = document.getElementById('payment-form');
+    
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Validate that at least one item or custom service is selected
+        if (cart.length === 0 && customServices.length === 0) {
+            alert('Please select at least one item or add a custom service');
+            return;
+        }
+        
+        // Validate custom services
+        const invalidCustomServices = customServices.filter(service => !service.name.trim() || service.price <= 0);
+        if (invalidCustomServices.length > 0) {
+            alert('Please fill in service name and price for all custom services');
+            return;
+        }
+        
+        // Prepare items data
+        const itemsData = cart.map(item => ({
+            inventory_id: item.id,
+            quantity: item.quantity,
+            unit_price: item.unitPrice,
+            total_price: item.quantity * item.unitPrice
+        }));
+        
+        // Prepare custom services data
+        const customServicesData = customServices.map(service => ({
+            name: service.name.trim(),
+            price: service.price
+        }));
+        
+        // Add hidden field for items data
+        const itemsInput = document.createElement('input');
+        itemsInput.type = 'hidden';
+        itemsInput.name = 'items_data';
+        itemsInput.value = JSON.stringify(itemsData);
+        form.appendChild(itemsInput);
+        
+        // Add hidden field for custom services data
+        const customServicesInput = document.createElement('input');
+        customServicesInput.type = 'hidden';
+        customServicesInput.name = 'custom_services_data';
+        customServicesInput.value = JSON.stringify(customServicesData);
+        form.appendChild(customServicesInput);
+        
+        // Submit form
+        const formData = new FormData(form);
+        
+        fetch('{% url "demo:payment_create" %}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                // Reset form and cart first
+                form.reset();
+                cart = [];
+                customServices = [];
+                customServiceIdCounter = 1;
+                updateCartDisplay();
+                updateCustomServicesDisplay();
+                window.updateCalculations();
+                
+                // Optionally provide a link to view invoice (but don't auto-open)
+                if (data.invoice_url) {
+                    const viewInvoice = confirm('Payment processed successfully! Would you like to view the invoice?');
+                    if (viewInvoice) {
+                        window.open(data.invoice_url, '_blank');
+                    }
+                }
+            } else {
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while processing the payment.');
+        });
+    });
+}
+</script>
+{% endblock %}

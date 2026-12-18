@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}Lab Order Detail - {{ lab_request.patient.fullname }} | {{ clinic.name }}{% endblock %}
+
+{% block page_header %}Laboratory Diagnostic Order Details{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+
+    <!-- Header Navigation -->
+    <div class="flex items-center justify-between">
+        <a href="{% url 'demo:lab_dashboard' %}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-slate-700 dark:text-slate-300 glass hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition-all">
+            <span class="material-symbols-outlined text-base">arrow_back</span>
+            Back to Dashboard
+        </a>
+
+        <div class="flex items-center gap-2">
+            {% if doctors %}
+                <form method="POST" class="flex items-center gap-2">
+                    {% csrf_token %}
+                    <select name="doctor_id" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="">Assign Doctor...</option>
+                        {% for doctor_profile in doctors %}
+                            <option value="{{ doctor_profile.user.id }}" {% if lab_request.doctor and lab_request.doctor.id == doctor_profile.user.id %}selected{% endif %}>
+                                Dr. {{ doctor_profile.user.get_full_name|default:doctor_profile.user.username }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" name="assign_doctor" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all shadow-md shadow-indigo-500/20">
+                        <span class="material-symbols-outlined text-base">person_add</span>
+                        Assign
+                    </button>
+                </form>
+            {% endif %}
+            <a href="{% url 'demo:edit_lab_tests' request_id=lab_request.id %}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition-all shadow-md shadow-amber-500/20">
+                <span class="material-symbols-outlined text-base">playlist_add</span>
+                Edit Tests
+            </a>
+            <a href="{% url 'demo:enter_lab_result' request_id=lab_request.id %}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all shadow-md shadow-indigo-500/20">
+                <span class="material-symbols-outlined text-base">edit_note</span>
+                Edit Results
+            </a>
+            {% if lab_request.results_summary or lab_request.status == 'completed' %}
+                <a href="{% url 'demo:print_lab_report' request_id=lab_request.id %}" target="_blank" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-md shadow-emerald-500/20">
+                    <span class="material-symbols-outlined text-base">print</span>
+                    Print Official Report
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Main Detail Card -->
+    <div class="glass rounded-2xl p-6 border border-slate-200/50 dark:border-slate-700/50 space-y-6">
+        
+        <!-- Header Info -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200/50 dark:border-slate-700/50 pb-5">
+            <div>
+                <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest">Laboratory Order Record</span>
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white mt-1">{{ lab_request.patient.fullname }}</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-3">
+                    <span>Phone: <strong>{{ lab_request.patient.phone }}</strong></span>
+                    {% if lab_request.patient.reference_number %}
+                        <span>• Ref #: <strong>{{ lab_request.patient.reference_number }}</strong></span>
+                    {% endif %}
+                </p>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <span class="px-3.5 py-1.5 rounded-xl text-xs font-bold {% if lab_request.status == 'completed' %}bg-emerald-500/20 text-emerald-600 border border-emerald-500/30{% elif lab_request.status == 'in_progress' %}bg-blue-500/20 text-blue-600 border border-blue-500/30{% else %}bg-amber-500/20 text-amber-600 border border-amber-500/30{% endif %}">
+                    {{ lab_request.get_status_display }}
+                </span>
+            </div>
+        </div>
+
+        <!-- Grid Info -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/50 dark:border-slate-700/50">
+                <p class="font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Ordering Physician</p>
+                <p class="font-bold text-slate-900 dark:text-white text-sm">
+                    {% if lab_request.doctor %}
+                        Dr. {{ lab_request.doctor.get_full_name|default:lab_request.doctor.username }}
+                    {% else %}
+                        Walk-in Patient
+                    {% endif %}
+                </p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/50 dark:border-slate-700/50">
+                <p class="font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Urgency Priority</p>
+                <p class="font-bold text-slate-900 dark:text-white text-sm uppercase">{{ lab_request.get_urgency_display }}</p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/50 dark:border-slate-700/50">
+                <p class="font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Performed / Verified By</p>
+                <p class="font-bold text-slate-900 dark:text-white text-sm">
+                    {% if lab_request.performed_by %}
+                        {{ lab_request.performed_by.get_full_name|default:lab_request.performed_by.username }}
+                    {% else %}
+                        Pending Verification
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <!-- Requested Tests -->
+        <div class="space-y-2">
+            <h4 class="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Ordered Laboratory Panels / Tests</h4>
+            <div class="p-4 rounded-xl bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-200/50 dark:border-indigo-800/50 text-slate-900 dark:text-white font-semibold text-sm whitespace-pre-line">
+                {{ lab_request.test_types }}
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="space-y-2">
+            <h4 class="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Diagnostic Results & Technical Findings</h4>
+            {% if lab_request.results_summary %}
+                <div class="p-4 rounded-xl bg-slate-900 text-slate-100 font-mono text-xs leading-relaxed whitespace-pre-line border border-slate-800 shadow-inner">
+                    {{ lab_request.results_summary }}
+                </div>
+            {% else %}
+                <div class="p-6 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-slate-400">
+                    <span class="material-symbols-outlined text-3xl mb-1">pending</span>
+                    <p class="text-xs font-medium">No results entered yet.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Clinical Notes -->
+        {% if lab_request.clinical_notes %}
+            <div class="space-y-2">
+                <h4 class="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Clinical Indications / Remarks</h4>
+                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/50 dark:border-slate-700/50 text-xs text-slate-700 dark:text-slate-300">
+                    {{ lab_request.clinical_notes }}
+                </div>
+            </div>
+        {% endif %}
+
+    </div>
+
+</div>
+{% endblock %}

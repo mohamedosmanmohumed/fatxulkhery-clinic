@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+
+{% block title %}Entered Patients - Doctor{% endblock %}
+
+{% block page_header %}Entered Patients{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Entered Patients</h1>
+            <p class="text-slate-600 dark:text-slate-400 mt-1">Manage patients who have entered the consultation room</p>
+        </div>
+        <div class="flex items-center gap-2">
+            {% if yesterday_count > 0 %}
+                <span class="px-3 py-1 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded-lg text-sm font-semibold">
+                    {{ yesterday_count }} from yesterday
+                </span>
+            {% endif %}
+            <span class="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-lg text-sm font-semibold">
+                {{ today_count }} today
+            </span>
+            <span class="px-3 py-1 bg-slate-100 dark:bg-slate-900/30 text-slate-700 dark:text-slate-300 rounded-lg text-sm font-semibold">
+                {{ total_patients }} total
+            </span>
+        </div>
+    </div>
+
+    
+    {% if patients_data %}
+        <div class="space-y-4">
+            {% for data in patients_data %}
+                <div class="glass rounded-2xl p-6 hover:shadow-lg transition-all duration-200">
+                    <!-- Patient Header -->
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-4">
+                            {% if data.patient.paid_status == 'jawaab' %}
+                                <div class="w-12 h-12 bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400 rounded-full flex items-center justify-center font-bold text-lg">
+                                    J
+                                </div>
+                            {% else %}
+                                <div class="w-12 h-12 bg-primary/10 text-primary rounded-full flex items-center justify-center font-bold text-lg">
+                                    {{ data.patient.queue_number }}
+                                </div>
+                            {% endif %}
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="text-lg font-semibold text-slate-900 dark:text-white">{{ data.patient.fullname }}</h3>
+                                    {% if data.is_yesterday_patient %}
+                                        <span class="px-2 py-1 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded-full text-xs font-semibold">
+                                            Yesterday
+                                        </span>
+                                    {% endif %}
+                                </div>
+                                <div class="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-400">
+                                    <span>{{ data.patient.phone }}</span>
+                                    {% if data.patient.age %}
+                                        <span>Age: {{ data.patient.age }}</span>
+                                    {% endif %}
+                                    <span>Registered: {{ data.patient.date|date:"M d, Y" }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <!-- Status Indicators -->
+                            {% if data.vitals %}
+                                <span class="text-green-600 dark:text-green-400" title="Vitals Recorded">
+                                    <span class="material-symbols-outlined text-sm">monitor_heart</span>
+                                </span>
+                            {% endif %}
+                            {% if data.lab_requests %}
+                                <span class="text-blue-600 dark:text-blue-400" title="Lab Requests">
+                                    <span class="material-symbols-outlined text-sm">science</span>
+                                </span>
+                            {% endif %}
+                            {% if data.doctor_notes %}
+                                <span class="text-purple-600 dark:text-purple-400" title="Doctor Notes">
+                                    <span class="material-symbols-outlined text-sm">note</span>
+                                </span>
+                            {% endif %}
+                            
+                            <a href="{% url 'demo:doctor_patient_detail' data.patient.id %}" 
+                               class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors text-sm font-medium">
+                                Manage Patient
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Quick Info Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <!-- Vitals Summary -->
+                        <div class="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-4">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="material-symbols-outlined text-amber-600 dark:text-amber-400 text-lg">monitor_heart</span>
+                                <h4 class="font-medium text-slate-900 dark:text-white">Vitals</h4>
+                            </div>
+                            {% if data.vitals %}
+                                <div class="space-y-1 text-sm">
+                                    {% if data.vitals.blood_pressure %}
+                                        <div class="flex justify-between">
+                                            <span class="text-slate-600 dark:text-slate-400">BP:</span>
+                                            <span class="font-medium text-slate-900 dark:text-white">{{ data.vitals.blood_pressure }}</span>
+                                        </div>
+                                    {% endif %}
+                                    {% if data.vitals.temperature %}
+                                        <div class="flex justify-between">
+                                            <span class="text-slate-600 dark:text-slate-400">Temp:</span>
+                                            <span class="font-medium text-slate-900 dark:text-white">{{ data.vitals.temperature }}°C</span>
+                                        </div>
+                                    {% endif %}
+                                    {% if data.vitals.weight %}
+                                        <div class="flex justify-between">
+                                            <span class="text-slate-600 dark:text-slate-400">Weight:</span>
+                                            <span class="font-medium text-slate-900 dark:text-white">{{ data.vitals.weight }}kg</span>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            {% else %}
+                                <p class="text-sm text-slate-500 dark:text-slate-400">No vitals recorded</p>
+                            {% endif %}
+                        </div>
+
+                        <!-- Lab Requests Summary -->
+                        <div class="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-4">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="material-symbols-outlined text-blue-600 dark:text-blue-400 text-lg">science</span>
+                                <h4 class="font-medium text-slate-900 dark:text-white">Lab Requests</h4>
+                            </div>
+                            {% if data.lab_requests %}
+                                <div class="space-y-1">
+                                    {% for lab in data.lab_requests %}
+                                        <div class="flex items-center justify-between text-sm">
+                                            <span class="text-slate-600 dark:text-slate-400 truncate">{{ lab.test_types|truncatechars:30 }}</span>
+                                            <span class="px-2 py-1 text-xs rounded-full
+                                                {% if lab.status == 'pending' %}bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400
+                                                {% elif lab.status == 'sent_to_lab' %}bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400
+                                                {% elif lab.status == 'completed' %}bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400
+                                                {% else %}bg-slate-100 text-slate-700 dark:bg-slate-900/30 dark:text-slate-400{% endif %}">
+                                                {{ lab.get_status_display }}
+                                            </span>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <p class="text-sm text-slate-500 dark:text-slate-400">No lab requests</p>
+                            {% endif %}
+                        </div>
+
+                        <!-- Doctor Notes Summary -->
+                        <div class="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-4">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="material-symbols-outlined text-purple-600 dark:text-purple-400 text-lg">note</span>
+                                <h4 class="font-medium text-slate-900 dark:text-white">Doctor Notes</h4>
+                            </div>
+                            {% if data.doctor_notes %}
+                                <div class="space-y-1">
+                                    {% for note in data.doctor_notes %}
+                                        <div class="text-sm">
+                                            <p class="text-slate-600 dark:text-slate-400 truncate">{{ note.chief_complaint|truncatechars:35 }}</p>
+                                            <p class="text-xs text-slate-500 dark:text-slate-500">{{ note.created_at|date:"H:i" }}</p>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <p class="text-sm text-slate-500 dark:text-slate-400">No doctor notes</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <!-- Empty State -->
+        <div class="glass rounded-2xl p-12 text-center">
+            <span class="material-symbols-outlined text-6xl text-slate-400 mb-4">person_off</span>
+            <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">No Entered Patients</h3>
+            <p class="text-slate-600 dark:text-slate-400 mb-6">No patients have entered the consultation room yet today.</p>
+            <a href="{% url 'demo:doctor_dashboard' %}" class="px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors font-medium">
+                Back to Dashboard
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

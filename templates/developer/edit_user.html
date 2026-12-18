@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit User - Developer Dashboard{% endblock %}
+
+{% block page_header %}Edit User{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="glass rounded-2xl p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-2">
+                    Edit User
+                </h2>
+                <p class="text-slate-600 dark:text-slate-400">
+                    Update user information and profile details
+                </p>
+            </div>
+            <a href="{% url 'demo:user_list' %}" class="flex items-center gap-2 px-4 py-2 rounded-lg glass hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                <span class="material-symbols-outlined">arrow_back</span>
+                <span class="font-medium">Back to Users</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- User Info -->
+    <div class="glass rounded-2xl p-6">
+        <div class="flex items-center gap-4 mb-6">
+            <div class="w-16 h-16 bg-gradient-to-br from-primary to-indigo-600 rounded-full flex items-center justify-center">
+                <span class="text-white font-semibold text-xl">{{ user.username|first|upper }}</span>
+            </div>
+            <div>
+                <h3 class="text-xl font-semibold text-slate-900 dark:text-white">
+                    {{ user.get_full_name|default:user.username }}
+                </h3>
+                <p class="text-slate-600 dark:text-slate-400">@{{ user.username }}</p>
+                <div class="flex items-center gap-2 mt-2">
+                    <span class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-lg
+                        {% if user.user_profile.role == 'developer' %}bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400
+                        {% elif user.user_profile.role == 'admin' %}bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400
+                        {% elif user.user_profile.role == 'doctor' %}bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400
+                        {% elif user.user_profile.role == 'reception' %}bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400
+                        {% elif user.user_profile.role == 'lab' %}bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400
+                        {% elif user.user_profile.role == 'cashier' %}bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400
+                        {% elif user.user_profile.role == 'accountant' %}bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400
+                        {% endif %}">
+                        {% if user.user_profile.role == 'developer' %}<span class="material-symbols-outlined text-xs">code</span>
+                        {% elif user.user_profile.role == 'admin' %}<span class="material-symbols-outlined text-xs">admin_panel_settings</span>
+                        {% elif user.user_profile.role == 'doctor' %}<span class="material-symbols-outlined text-xs">medical_information</span>
+                        {% elif user.user_profile.role == 'reception' %}<span class="material-symbols-outlined text-xs">support_agent</span>
+                        {% elif user.user_profile.role == 'lab' %}<span class="material-symbols-outlined text-xs">science</span>
+                        {% elif user.user_profile.role == 'cashier' %}<span class="material-symbols-outlined text-xs">payments</span>
+                        {% elif user.user_profile.role == 'accountant' %}<span class="material-symbols-outlined text-xs">account_balance</span>
+                        {% endif %}
+                        {{ user.user_profile.get_role_display|title }}
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-lg
+                        {% if user.is_active %}bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400
+                        {% else %}bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400
+                        {% endif %}">
+                        <span class="material-symbols-outlined text-xs">{% if user.is_active %}check_circle{% else %}cancel{% endif %}</span>
+                        {% if user.is_active %}Active{% else %}Inactive{% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Form -->
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            <!-- User Information -->
+            <div class="space-y-4 border-t border-slate-200/50 dark:border-slate-700/50 pt-6">
+                <h3 class="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">person</span>
+                    User Information
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- First Name -->
+                    <div>
+                        <label for="first_name" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-widerst mb-2">
+                            First Name
+                        </label>
+                        <input type="text" id="first_name" name="first_name" value="{{ user_form_data.first_name }}" 
+                               class="w-full px-3 py-2 border border-slate-300/50 dark:border-slate-600/50 rounded-xl bg-white/50 dark:bg-slate-800/50 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-200"
+                               placeholder="Enter first name">
+                    </div>
+                    
+                    <!-- Last Name -->
+                    <div>
+                        <label for="last_name" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-widerst mb-2">
+                            Last Name
+                        </label>
+                        <input type="text" id="last_name" name="last_name" value="{{ user_form_data.last_name }}" 
+                               class="w-full px-3 py-2 border border-slate-300/50 dark:border-slate-600/50 rounded-xl bg-white/50 dark:bg-slate-800/50 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-200"
+                               placeholder="Enter last name">
+                    </div>
+                    
+                    <!-- Email -->
+                    <div>
+                        <label for="email" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-widerst mb-2">
+                            Email Address
+                        </label>
+                        <input type="email" id="email" name="email" value="{{ user_form_data.email }}" 
+                               class="w-full px-3 py-2 border border-slate-300/50 dark:border-slate-600/50 rounded-xl bg-white/50 dark:bg-slate-800/50 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-200"
+                               placeholder="Enter email address">
+                    </div>
+                    
+                    <!-- Phone Number -->
+                    <div>
+                        <label for="{{ form.phone.id_for_label }}" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-widerst mb-2">
+                            Phone Number
+                        </label>
+                        {{ form.phone }}
+                        {% if form.phone.errors %}
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.phone.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {% if user.user_profile.role == 'reception' %}
+                <!-- Receptionist Assignment Section -->
+                <div class="space-y-4 border-t border-slate-200/50 dark:border-slate-700/50 pt-6">
+                    <h3 class="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">support_agent</span>
+                        Receptionist Assignment
+                    </h3>
+                    
+                    <div>
+                        <label for="{{ form.assigned_doctor.id_for_label }}" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-widerst mb-2">
+                            Assigned Doctor
+                        </label>
+                        {{ form.assigned_doctor }}
+                        {% if form.assigned_doctor.errors %}
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.assigned_doctor.errors.0 }}</p>
+                        {% endif %}
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            <span class="material-symbols-outlined text-sm align-middle">info</span>
+                            This receptionist can only register patients for their assigned doctor
+                        </p>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Submit Buttons -->
+            <div class="flex items-center gap-4 pt-4 border-t border-slate-200/50 dark:border-slate-700/50">
+                <button type="submit" class="btn-hover flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-primary to-indigo-600 text-white font-semibold rounded-xl hover:from-primary/90 hover:to-indigo-600/90 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all duration-200">
+                    <span class="material-symbols-outlined">save</span>
+                    <span>Update User</span>
+                </button>
+                
+                <a href="{% url 'demo:user_list' %}" class="flex items-center gap-2 px-6 py-3 rounded-xl glass hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-700 dark:text-slate-300 font-medium">
+                    <span class="material-symbols-outlined">cancel</span>
+                    <span>Cancel</span>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

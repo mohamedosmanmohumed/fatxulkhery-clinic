@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit User Assignment - Developer Dashboard{% endblock %}
+
+{% block page_header %}Edit User Assignment{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="glass rounded-2xl p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-2">
+                    Edit User Assignment
+                </h2>
+                <p class="text-slate-600 dark:text-slate-400">
+                    {% if user.user_profile.role == 'reception' %}Update receptionist doctor assignment{% else %}Update user profile{% endif %}
+                </p>
+            </div>
+            <a href="{% url 'demo:user_list' %}" class="flex items-center gap-2 px-4 py-2 rounded-lg glass hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                <span class="material-symbols-outlined">arrow_back</span>
+                <span class="font-medium">Back to Users</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- User Info -->
+    <div class="glass rounded-2xl p-6">
+        <div class="flex items-center gap-4 mb-6">
+            <div class="w-16 h-16 bg-gradient-to-br from-primary to-indigo-600 rounded-full flex items-center justify-center">
+                <span class="text-white font-semibold text-xl">{{ user.username|first|upper }}</span>
+            </div>
+            <div>
+                <h3 class="text-xl font-semibold text-slate-900 dark:text-white">
+                    {{ user.get_full_name|default:user.username }}
+                </h3>
+                <p class="text-slate-600 dark:text-slate-400">@{{ user.username }}</p>
+                <div class="flex items-center gap-2 mt-2">
+                    <span class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-lg
+                        {% if user.user_profile.role == 'developer' %}bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400
+                        {% elif user.user_profile.role == 'admin' %}bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400
+                        {% elif user.user_profile.role == 'doctor' %}bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400
+                        {% elif user.user_profile.role == 'reception' %}bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400
+                        {% elif user.user_profile.role == 'lab' %}bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400
+                        {% elif user.user_profile.role == 'cashier' %}bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400
+                        {% elif user.user_profile.role == 'accountant' %}bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400
+                        {% endif %}">
+                        {% if user.user_profile.role == 'developer' %}<span class="material-symbols-outlined text-xs">code</span>
+                        {% elif user.user_profile.role == 'admin' %}<span class="material-symbols-outlined text-xs">admin_panel_settings</span>
+                        {% elif user.user_profile.role == 'doctor' %}<span class="material-symbols-outlined text-xs">medical_information</span>
+                        {% elif user.user_profile.role == 'reception' %}<span class="material-symbols-outlined text-xs">support_agent</span>
+                        {% elif user.user_profile.role == 'lab' %}<span class="material-symbols-outlined text-xs">science</span>
+                        {% elif user.user_profile.role == 'cashier' %}<span class="material-symbols-outlined text-xs">payments</span>
+                        {% elif user.user_profile.role == 'accountant' %}<span class="material-symbols-outlined text-xs">account_balance</span>
+                        {% endif %}
+                        {{ user.user_profile.get_role_display|title }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Assignment Form -->
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            {% if user.user_profile.role == 'reception' and clinic_policy and clinic_policy.reception_policy == 'decentralized' %}
+                <!-- Receptionist Assignment Section -->
+                <div class="space-y-4 border-t border-slate-200/50 dark:border-slate-700/50 pt-6">
+                    <h3 class="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">support_agent</span>
+                        Receptionist Assignment
+                    </h3>
+                    
+                    <div class="glass rounded-xl p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
+                        <div class="flex items-start gap-3">
+                            <span class="material-symbols-outlined text-blue-600 dark:text-blue-400 text-lg mt-0.5">info</span>
+                            <div class="text-sm text-blue-800 dark:text-blue-200">
+                                <p class="font-semibold mb-1">Decentralized Policy</p>
+                                <p>This receptionist can only register patients for their assigned doctor. Select which doctor this receptionist will work with.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label for="{{ form.assigned_doctor.id_for_label }}" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-widerst mb-2">
+                            Assigned Doctor {% if clinic_policy.reception_policy == 'decentralized' %}<span class="text-red-500">*</span>{% endif %}
+                        </label>
+                        {{ form.assigned_doctor }}
+                        {% if form.assigned_doctor.errors %}
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.assigned_doctor.errors.0 }}</p>
+                        {% endif %}
+                        {% if clinic_policy.reception_policy == 'decentralized' %}
+                            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                                <span class="material-symbols-outlined text-sm align-middle">warning</span>
+                                Required for receptionists in decentralized policy
+                            </p>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Current Assignment Status -->
+                    {% if user.user_profile.assigned_doctor %}
+                        <div class="glass rounded-xl p-4 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-lg">check_circle</span>
+                                    <div class="text-sm text-emerald-800 dark:text-emerald-200">
+                                        <p class="font-semibold">Currently Assigned</p>
+                                        <p>Dr. {{ user.user_profile.assigned_doctor.get_full_name|default:user.user_profile.assigned_doctor.username }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="glass rounded-xl p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
+                            <div class="flex items-center gap-3">
+                                <span class="material-symbols-outlined text-amber-600 dark:text-amber-400 text-lg">warning</span>
+                                <div class="text-sm text-amber-800 dark:text-amber-200">
+                                    <p class="font-semibold">Not Assigned</p>
+                                    <p>This receptionist cannot register patients until assigned to a doctor</p>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            {% else %}
+                <!-- Other User Roles -->
+                <div class="space-y-4 border-t border-slate-200/50 dark:border-slate-700/50 pt-6">
+                    <h3 class="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">person</span>
+                        User Profile
+                    </h3>
+                    
+                    <div class="glass rounded-xl p-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+                        <div class="flex items-start gap-3">
+                            <span class="material-symbols-outlined text-slate-600 dark:text-slate-400 text-lg mt-0.5">info</span>
+                            <div class="text-sm text-slate-700 dark:text-slate-300">
+                                <p class="font-semibold mb-1">User Role: {{ user.user_profile.get_role_display|title }}</p>
+                                <p>This user role does not require doctor assignment in the current policy configuration.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Phone Number -->
+                    <div>
+                        <label for="{{ form.phone.id_for_label }}" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-widerst mb-2">
+                            Phone Number
+                        </label>
+                        {{ form.phone }}
+                        {% if form.phone.errors %}
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.phone.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Submit Buttons -->
+            <div class="flex items-center gap-4 pt-4 border-t border-slate-200/50 dark:border-slate-700/50">
+                <button type="submit" class="btn-hover flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-primary to-indigo-600 text-white font-semibold rounded-xl hover:from-primary/90 hover:to-indigo-600/90 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all duration-200">
+                    <span class="material-symbols-outlined">save</span>
+                    <span>Update Assignment</span>
+                </button>
+                
+                <a href="{% url 'demo:user_list' %}" class="flex items-center gap-2 px-6 py-3 rounded-xl glass hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-700 dark:text-slate-300 font-medium">
+                    <span class="material-symbols-outlined">cancel</span>
+                    <span>Cancel</span>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Form validation for decentralized policy
+    const form = document.querySelector('form');
+    const assignedDoctorSelect = document.getElementById('{{ form.assigned_doctor.id_for_label }}');
+    const clinicPolicy = "{% if clinic_policy %}{{ clinic_policy.reception_policy|escapejs }}{% else %}{% endif %}";
+    const userRole = '{{ user.user_profile.role }}';
+    
+    form.addEventListener('submit', function(e) {
+        // Validate doctor assignment for receptionists in decentralized policy
+        if (userRole === 'reception' && clinicPolicy === 'decentralized') {
+            if (!assignedDoctorSelect.value) {
+                e.preventDefault();
+                alert('Doctor assignment is required for receptionists in decentralized policy.');
+                assignedDoctorSelect.focus();
+                return false;
+            }
+        }
+    });
+</script>
+{% endblock %}

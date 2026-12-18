@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit Inventory Item{% endblock %}
+
+{% block page_header %}Edit Inventory Item{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <!-- Header -->
+    <div class="mb-6">
+        <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Edit Inventory Item</h1>
+        <p class="text-slate-600 dark:text-slate-400 mt-1">Update details for "{{ inventory_item.name }}"</p>
+    </div>
+
+    <!-- Form -->
+    <div class="glass rounded-xl p-6">
+        <form method="post" enctype="multipart/form-data" class="space-y-6">
+            {% csrf_token %}
+            
+            <!-- Item Name -->
+            <div>
+                <label for="{{ form.name.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                    Item Name <span class="text-red-500">*</span>
+                </label>
+                {{ form.name }}
+                {% if form.name.errors %}
+                    <div class="mt-1 text-sm text-red-600 dark:text-red-400">
+                        {% for error in form.name.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Quantity and Selling Price -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="{{ form.quantity.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                        Quantity <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.quantity }}
+                    {% if form.quantity.errors %}
+                        <div class="mt-1 text-sm text-red-600 dark:text-red-400">
+                            {% for error in form.quantity.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ form.selling_price.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                        Selling Price <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.selling_price }}
+                    {% if form.selling_price.errors %}
+                        <div class="mt-1 text-sm text-red-600 dark:text-red-400">
+                            {% for error in form.selling_price.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Cost Price (Optional) -->
+            <div>
+                <label for="{{ form.cost_price.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                    Cost Price <span class="text-slate-400">(Optional)</span>
+                </label>
+                {{ form.cost_price }}
+                {% if form.cost_price.errors %}
+                    <div class="mt-1 text-sm text-red-600 dark:text-red-400">
+                        {% for error in form.cost_price.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                    Internal cost price for accounting purposes
+                </p>
+            </div>
+
+            <!-- Production and Expiry Dates -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="{{ form.production_date.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                        Production Date <span class="text-slate-400">(Optional)</span>
+                    </label>
+                    {{ form.production_date }}
+                    {% if form.production_date.errors %}
+                        <div class="mt-1 text-sm text-red-600 dark:text-red-400">
+                            {% for error in form.production_date.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ form.expire_date.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                        Expiration Date <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.expire_date }}
+                    {% if form.expire_date.errors %}
+                        <div class="mt-1 text-sm text-red-600 dark:text-red-400">
+                            {% for error in form.expire_date.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                        All items must have an expiration date for tracking purposes
+                    </p>
+                </div>
+            </div>
+
+            <!-- Thumbnail Image -->
+            <div>
+                <label for="{{ form.thumbnail.id_for_label }}" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                    Thumbnail Image <span class="text-slate-400">(Optional)</span>
+                </label>
+                
+                {% if inventory_item.thumbnail %}
+                    <div class="mb-4">
+                        <p class="text-sm text-slate-600 dark:text-slate-400 mb-2">Current image:</p>
+                        <img src="{{ inventory_item.thumbnail.url }}" alt="{{ inventory_item.name }}" class="w-24 h-24 object-cover rounded-lg border border-slate-200 dark:border-slate-700">
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Image uploaded on {{ inventory_item.created_at|date:"M d, Y" }}</p>
+                    </div>
+                {% else %}
+                    <div class="mb-4">
+                        <p class="text-sm text-slate-600 dark:text-slate-400 mb-2">No image uploaded</p>
+                        <div class="w-24 h-24 rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-800 flex-shrink-0">
+                            <div class="w-full h-full flex items-center justify-center">
+                                <span class="material-symbols-outlined text-slate-400">medication</span>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">No image has been uploaded for this item</p>
+                    </div>
+                {% endif %}
+                
+                {{ form.thumbnail }}
+                {% if form.thumbnail.errors %}
+                    <div class="mt-1 text-sm text-red-600 dark:text-red-400">
+                        {% for error in form.thumbnail.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                    Upload a new image to replace current one (JPG, PNG, GIF, or WebP, max 5MB). Leave empty to keep existing image.
+                </p>
+            </div>
+
+            <!-- Current Status -->
+            <div class="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-4">
+                <h3 class="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Current Status</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                    <div>
+                        <span class="text-slate-500 dark:text-slate-400">Current Quantity:</span>
+                        <span class="ml-2 font-medium text-slate-900 dark:text-white">{{ inventory_item.quantity }} units</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-500 dark:text-slate-400">Last Updated:</span>
+                        <span class="ml-2 font-medium text-slate-900 dark:text-white">{{ inventory_item.updated_at|date:"M d, Y H:i" }}</span>
+                    </div>
+                    {% if inventory_item.is_expired %}
+                        <div class="col-span-2">
+                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400">
+                                <span class="material-symbols-outlined text-xs mr-1">warning</span>
+                                Expired
+                            </span>
+                        </div>
+                    {% elif inventory_item.days_until_expiry <= 30 %}
+                        <div class="col-span-2">
+                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/20 dark:text-amber-400">
+                                <span class="material-symbols-outlined text-xs mr-1">schedule</span>
+                                {{ inventory_item.days_until_expiry }} days until expiry
+                            </span>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Form Errors -->
+            {% if form.non_field_errors %}
+                <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4">
+                    <div class="flex items-start gap-3">
+                        <span class="material-symbols-outlined text-red-600 dark:text-red-400 mt-0.5">error</span>
+                        <div>
+                            <h4 class="text-sm font-medium text-red-800 dark:text-red-200">Please fix the following errors:</h4>
+                            <ul class="mt-2 text-sm text-red-700 dark:text-red-300 list-disc list-inside">
+                                {% for error in form.non_field_errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Actions -->
+            <div class="flex items-center justify-between pt-6 border-t border-slate-200 dark:border-slate-700">
+                <a href="{% url 'demo:inventory_list' %}" 
+                   class="px-6 py-3 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors font-medium">
+                    Cancel
+                </a>
+                <div class="flex gap-3">
+                    <a href="{% url 'demo:inventory_delete' inventory_item.id %}" 
+                       class="px-6 py-3 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors font-medium inline-flex items-center gap-2">
+                        <span class="material-symbols-outlined">delete</span>
+                        Delete
+                    </a>
+                    <button type="submit" 
+                            class="btn-hover px-6 py-3 rounded-xl text-white font-medium">
+                        Update Item
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

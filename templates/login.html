@@ -1,0 +1,437 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Clinic Management System</title>
+    
+    <!-- Dynamic Favicon -->
+    {% if clinic and clinic.logo %}
+        <link rel="icon" type="image/x-icon" href="{{ clinic.logo.url }}">
+        <link rel="icon" type="image/png" href="{{ clinic.logo.url }}">
+        <link rel="icon" type="image/jpeg" href="{{ clinic.logo.url }}">
+        <link rel="icon" type="image/webp" href="{{ clinic.logo.url }}">
+    {% else %}
+        <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏥</text></svg>">
+    {% endif %}
+    
+    <!-- Tailwind CSS (prebuilt — no eval / CDN JIT) -->
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700;800&family=Cairo:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Material Symbols -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        }
+        
+        [dir="rtl"] body {
+            font-family: 'Cairo', system-ui, sans-serif;
+        }
+        
+        /* Glass Effect */
+        .glass { 
+            background: rgba(255,255,255,0.8); 
+            backdrop-filter: blur(16px); 
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .dark .glass { 
+            background: rgba(15,23,42,0.85); 
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        /* Animated Background */
+        .animated-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #667eea 75%, #764ba2 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* Floating Shapes */
+        .shape {
+            position: absolute;
+            opacity: 0.1;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .shape-1 {
+            top: 10%;
+            left: 10%;
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, #6366f1, #8b5cf6);
+            border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+            animation-delay: 0s;
+        }
+        
+        .shape-2 {
+            top: 70%;
+            right: 10%;
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(45deg, #ec4899, #f43f5e);
+            border-radius: 63% 37% 54% 46% / 55% 48% 52% 45%;
+            animation-delay: 2s;
+        }
+        
+        .shape-3 {
+            bottom: 10%;
+            left: 15%;
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(45deg, #10b981, #14b8a6);
+            border-radius: 40% 60% 60% 40% / 60% 30% 70% 40%;
+            animation-delay: 4s;
+        }
+        
+        /* Input Focus Effects */
+        .input-glow:focus {
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1), 0 0 20px rgba(99, 102, 241, 0.15);
+        }
+        
+        /* Button Hover Effects */
+        .btn-hover {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-hover::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn-hover:hover::before {
+            left: 100%;
+        }
+        
+        /* Message Animations */
+        .message-enter {
+            animation: slideUp 0.3s ease-out;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.3);
+            border-radius: 3px;
+        }
+        
+        .dark ::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.1);
+        }
+    </style>
+</head>
+<body class="h-full animated-gradient">
+    <!-- Floating Background Shapes -->
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+    
+    <!-- Messages Container -->
+    {% if messages %}
+        <div class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 space-y-2 max-w-md w-full px-4">
+            {% for message in messages %}
+                <div class="message-enter glass rounded-xl p-4 shadow-lg border {% if message.tags == 'success' %}bg-emerald-500/10 border-emerald-200 text-emerald-800 dark:bg-emerald-500/20 dark:border-emerald-800 dark:text-emerald-200{% elif message.tags == 'error' %}bg-red-500/10 border-red-200 text-red-800 dark:bg-red-500/20 dark:border-red-800 dark:text-red-200{% elif message.tags == 'warning' %}bg-amber-500/10 border-amber-200 text-amber-800 dark:bg-amber-500/20 dark:border-amber-800 dark:text-amber-200{% else %}bg-blue-500/10 border-blue-200 text-blue-800 dark:bg-blue-500/20 dark:border-blue-800 dark:text-blue-200{% endif %}">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-lg">
+                            {% if message.tags == 'success' %}check_circle{% elif message.tags == 'error' %}error{% elif message.tags == 'warning' %}warning{% else %}info{% endif %}
+                        </span>
+                        <p class="text-sm font-medium">{{ message }}</p>
+                        <button onclick="this.parentElement.parentElement.remove()" class="ml-auto text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                            <span class="material-symbols-outlined text-lg">close</span>
+                        </button>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <script>
+            // Auto-dismiss messages after 5 seconds
+            setTimeout(() => {
+                const messages = document.querySelectorAll('[class*="message-enter"]');
+                messages.forEach(msg => {
+                    msg.style.animation = 'slideUp 0.3s ease-out reverse';
+                    setTimeout(() => msg.remove(), 300);
+                });
+            }, 5000);
+        </script>
+    {% endif %}
+    
+    <!-- Main Container -->
+    <div class="min-h-full flex items-center justify-center px-4 py-12">
+        <div class="w-full max-w-md">
+            <!-- Logo Section -->
+            <div class="text-center mb-8 animate-fade-in">
+                <div class="inline-flex items-center justify-center w-20 h-20 bg-white/20 dark:bg-white/10 glass rounded-2xl mb-4 animate-pulse-slow">
+                    <span class="material-symbols-outlined text-4xl text-white">medical_services</span>
+                </div>
+                <h1 class="text-4xl font-bold text-white mb-2">ClinicHub</h1>
+                <p class="text-white/80 text-lg">Clinic Management System</p>
+            </div>
+            
+            <!-- Login Form -->
+            <div class="glass rounded-2xl p-8 shadow-2xl animate-slide-up">
+                <form method="post" class="space-y-6">
+                    {% csrf_token %}
+                    
+                    <!-- Header -->
+                    <div class="text-center mb-6">
+                        <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-2">Welcome Back</h2>
+                        <p class="text-slate-600 dark:text-slate-400">Sign in to access your dashboard</p>
+                    </div>
+                    
+                    <!-- Username Field -->
+                    <div class="space-y-2">
+                        <label for="username" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-widerst">
+                            Username
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <span class="material-symbols-outlined text-slate-400">person</span>
+                            </div>
+                            <input 
+                                type="text" 
+                                name="username" 
+                                id="username" 
+                                required
+                                class="input-glow w-full pl-10 pr-3 py-3 bg-white/50 dark:bg-slate-800/50 border border-slate-300/50 dark:border-slate-600/50 rounded-xl text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-200"
+                                placeholder="Enter your username"
+                                autocomplete="username"
+                            >
+                        </div>
+                    </div>
+                    
+                    <!-- Password Field -->
+                    <div class="space-y-2">
+                        <label for="password" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-widerst">
+                            Password
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <span class="material-symbols-outlined text-slate-400">lock</span>
+                            </div>
+                            <input 
+                                type="password" 
+                                name="password" 
+                                id="password" 
+                                required
+                                class="input-glow w-full pl-10 pr-10 py-3 bg-white/50 dark:bg-slate-800/50 border border-slate-300/50 dark:border-slate-600/50 rounded-xl text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-200"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                            >
+                            <button 
+                                type="button" 
+                                onclick="togglePassword()"
+                                class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
+                            >
+                                <span id="password-toggle" class="material-symbols-outlined text-lg">visibility_off</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Remember Me & Forgot Password -->
+                    <div class="flex items-center justify-between">
+                        <label class="flex items-center">
+                            <input 
+                                type="checkbox" 
+                                name="remember" 
+                                class="w-4 h-4 text-primary bg-white/50 dark:bg-slate-800/50 border-slate-300/50 dark:border-slate-600/50 rounded focus:ring-primary focus:ring-2"
+                            >
+                            <span class="ml-2 text-sm text-slate-600 dark:text-slate-400">Remember me</span>
+                        </label>
+                        <a href="{% url 'demo:forgot_password' %}" class="text-sm text-primary hover:text-primary/80 transition-colors">Forgot password?</a>
+                    </div>
+                    
+                    <!-- Submit Button -->
+                    <button 
+                        type="submit" 
+                        class="btn-hover w-full bg-gradient-to-r from-primary to-indigo-600 text-white font-semibold py-3 px-4 rounded-xl hover:from-primary/90 hover:to-indigo-600/90 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]"
+                    >
+                        <span class="flex items-center justify-center gap-2">
+                            <span class="material-symbols-outlined">login</span>
+                            Sign In
+                        </span>
+                    </button>
+                </form>
+                
+                <!-- Language & Theme Controls -->
+                <div class="mt-6 pt-6 border-t border-slate-200/50 dark:border-slate-700/50">
+                    <div class="flex items-center justify-between">
+                        <!-- Language Selector -->
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-slate-400 text-lg">language</span>
+                            <select 
+                                onchange="changeLanguage(this.value)" 
+                                class="bg-transparent text-sm text-slate-600 dark:text-slate-400 focus:outline-none cursor-pointer"
+                            >
+                                <option value="en">English</option>
+                                <option value="so">Somali</option>
+                                <option value="ar">العربية</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Dark Mode Toggle -->
+                        <button 
+                            onclick="toggleDarkMode()" 
+                            class="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors"
+                        >
+                            <span class="material-symbols-outlined text-lg dark:hidden">dark_mode</span>
+                            <span class="material-symbols-outlined text-lg hidden dark:block">light_mode</span>
+                            <span class="dark:hidden">Dark</span>
+                            <span class="hidden dark:block">Light</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Footer -->
+                <div class="mt-6 text-center">
+                    <p class="text-xs text-slate-500 dark:text-slate-400">
+                        © 2024 ClinicHub. All rights reserved.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Password Toggle
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const toggleIcon = document.getElementById('password-toggle');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.textContent = 'visibility';
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.textContent = 'visibility_off';
+            }
+        }
+        
+        // Dark Mode Toggle
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('darkMode', document.documentElement.classList.contains('dark'));
+            
+            // Update animated gradient for dark mode
+            const body = document.body;
+            if (document.documentElement.classList.contains('dark')) {
+                body.style.background = 'linear-gradient(135deg, #1e293b 0%, #334155 25%, #475569 50%, #1e293b 75%, #334155 100%)';
+            } else {
+                body.className = 'h-full animated-gradient';
+            }
+        }
+        
+        // Initialize dark mode
+        if (localStorage.getItem('darkMode') === 'true' || 
+            (!localStorage.getItem('darkMode') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+            document.body.style.background = 'linear-gradient(135deg, #1e293b 0%, #334155 25%, #475569 50%, #1e293b 75%, #334155 100%)';
+        }
+        
+        // Language Change
+        function changeLanguage(lang) {
+            // In a real application, this would handle internationalization
+            console.log('Language changed to:', lang);
+            
+            // For demo purposes, just show an alert
+            const langNames = {
+                'en': 'English',
+                'so': 'Soomaali',
+                'ar': 'العربية'
+            };
+            
+            // You would typically redirect to a language-specific URL
+            // window.location.href = `?lang=${lang}`;
+        }
+        
+        // Form validation enhancement
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            
+            if (!username) {
+                e.preventDefault();
+                showError('Please enter your username');
+                return;
+            }
+            
+            if (!password) {
+                e.preventDefault();
+                showError('Please enter your password');
+                return;
+            }
+        });
+        
+        // Show error message
+        function showError(message) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'message-enter glass rounded-xl p-4 shadow-lg border bg-red-500/10 border-red-200 text-red-800 dark:bg-red-500/20 dark:border-red-800 dark:text-red-200 mb-4';
+            errorDiv.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-lg">error</span>
+                    <p class="text-sm font-medium">${message}</p>
+                </div>
+            `;
+            
+            const form = document.querySelector('form');
+            form.parentNode.insertBefore(errorDiv, form);
+            
+            setTimeout(() => {
+                errorDiv.style.animation = 'slideUp 0.3s ease-out reverse';
+                setTimeout(() => errorDiv.remove(), 300);
+            }, 3000);
+        }
+        
+        // Add input animations
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.classList.add('scale-[1.02]');
+            });
+            
+            input.addEventListener('blur', function() {
+                this.parentElement.classList.remove('scale-[1.02]');
+            });
+        });
+        
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                document.querySelector('form[type="submit"]').click();
+            }
+        });
+    </script>
+</body>
+</html>

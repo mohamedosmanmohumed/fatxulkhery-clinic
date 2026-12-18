@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Patient - Admin{% endblock %}
+
+{% block page_header %}Edit Patient Information{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="glass rounded-xl border border-slate-200 dark:border-slate-700 p-6">
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h2 class="text-xl font-semibold text-slate-900 dark:text-white">Edit Patient</h2>
+                <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Update patient information</p>
+            </div>
+            <a href="{% url 'demo:admin_patient_list' %}" class="inline-flex items-center px-3 py-2 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors">
+                <span class="material-symbols-outlined text-sm mr-1">arrow_back</span>
+                Back to Queue
+            </a>
+        </div>
+
+        <!-- Patient Info Card -->
+        <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mb-6">
+            <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-2xl text-blue-600 dark:text-blue-400">person</span>
+                <div>
+                    <p class="font-medium text-blue-900 dark:text-blue-100">{{ patient.fullname }}</p>
+                    <p class="text-sm text-blue-700 dark:text-blue-300">Queue #{{ patient.queue_number }} • {{ patient.date }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Form -->
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            <!-- Basic Information -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="fullname" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                        Full Name
+                    </label>
+                    <input type="text" id="fullname" name="fullname" value="{{ patient.fullname }}" required
+                           class="w-full px-3 py-2 border border-slate-300/50 dark:border-slate-600/50 rounded-xl bg-white/50 dark:bg-slate-800/50 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-200">
+                </div>
+                
+                <div>
+                    <label for="phone" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                        Phone Number
+                    </label>
+                    <input type="text" id="phone" name="phone" value="{{ patient.phone }}" required
+                           class="w-full px-3 py-2 border border-slate-300/50 dark:border-slate-600/50 rounded-xl bg-white/50 dark:bg-slate-800/50 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-200">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div>
+                    <label for="age" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                        Age (Optional)
+                    </label>
+                    <input type="number" id="age" name="age" value="{{ patient.age }}" min="0" max="120"
+                           class="w-full px-3 py-2 border border-slate-300/50 dark:border-slate-600/50 rounded-xl bg-white/50 dark:bg-slate-800/50 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-200">
+                </div>
+                
+                <div>
+                    <label for="paid_status" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                        Payment Status
+                    </label>
+                    <select id="paid_status" name="paid_status" required
+                            class="w-full px-3 py-2 border border-slate-300/50 dark:border-slate-600/50 rounded-xl bg-white/50 dark:bg-slate-800/50 text-slate-900 dark:text-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-200">
+                        <option value="not_paid" {% if patient.paid_status == 'not_paid' %}selected{% endif %}>Not Paid</option>
+                        <option value="paid" {% if patient.paid_status == 'paid' %}selected{% endif %}>Paid</option>
+                        <option value="jawaab" {% if patient.paid_status == 'jawaab' %}selected{% endif %}>Jawaab</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label for="entered_status" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                        Entry Status
+                    </label>
+                    <select id="entered_status" name="entered_status" required
+                            class="w-full px-3 py-2 border border-slate-300/50 dark:border-slate-600/50 rounded-xl bg-white/50 dark:bg-slate-800/50 text-slate-900 dark:text-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-200">
+                        <option value="False" {% if not patient.entered_status %}selected{% endif %}>Waiting</option>
+                        <option value="True" {% if patient.entered_status %}selected{% endif %}>Entered</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="flex items-center justify-between pt-6 border-t border-slate-200 dark:border-slate-700">
+                <a href="{% url 'demo:admin_patient_list' %}" class="inline-flex items-center px-4 py-2 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors">
+                    <span class="material-symbols-outlined text-sm mr-1">cancel</span>
+                    Cancel
+                </a>
+                
+                <div class="flex items-center gap-3">
+                    <button type="submit" class="inline-flex items-center px-4 py-2 bg-primary text-white font-medium rounded-lg hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all duration-200">
+                        <span class="material-symbols-outlined text-sm mr-1">save</span>
+                        Save Changes
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

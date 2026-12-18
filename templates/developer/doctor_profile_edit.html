@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Doctor Profile - Developer Dashboard{% endblock %}
+
+{% block page_header %}Edit Doctor Profile{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="glass rounded-2xl p-6">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl flex items-center justify-center">
+                    <span class="material-symbols-outlined text-white text-xl">medical_information</span>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-2">
+                        Edit Doctor Profile
+                    </h2>
+                    <p class="text-slate-600 dark:text-slate-400">
+                        Dr. {{ doctor.get_full_name|default:doctor.username }}
+                    </p>
+                </div>
+            </div>
+            <a href="{% url 'demo:user_list' %}" class="flex items-center gap-2 px-4 py-2 rounded-lg glass hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                <span class="material-symbols-outlined">arrow_back</span>
+                <span class="font-medium">Back to Users</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Doctor Profile Form -->
+    <div class="glass rounded-2xl p-6">
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            <!-- Professional Information -->
+            <div class="space-y-4">
+                <h3 class="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">work</span>
+                    Professional Information
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Specialization -->
+                    <div>
+                        <label for="{{ form.specialization.id_for_label }}" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-widerst mb-2">
+                            Specialization
+                        </label>
+                        {{ form.specialization }}
+                        {% if form.specialization.errors %}
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.specialization.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- License Number -->
+                    <div>
+                        <label for="{{ form.license_number.id_for_label }}" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-widerst mb-2">
+                            License Number
+                        </label>
+                        {{ form.license_number }}
+                        {% if form.license_number.errors %}
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.license_number.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Experience Years -->
+                    <div>
+                        <label for="{{ form.experience_years.id_for_label }}" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-widerst mb-2">
+                            Years of Experience
+                        </label>
+                        {{ form.experience_years }}
+                        {% if form.experience_years.errors %}
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.experience_years.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Consultation Fee -->
+                    <div>
+                        <label for="{{ form.consultation_fee.id_for_label }}" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-widerst mb-2">
+                            Consultation Fee ($)
+                        </label>
+                        {{ form.consultation_fee }}
+                        {% if form.consultation_fee.errors %}
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.consultation_fee.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Availability Information -->
+            <div class="space-y-4 border-t border-slate-200/50 dark:border-slate-700/50 pt-6">
+                <h3 class="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">schedule</span>
+                    Availability Information
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Available Days -->
+                    <div>
+                        <label for="{{ form.available_days.id_for_label }}" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-widerst mb-2">
+                            Available Days
+                        </label>
+                        {{ form.available_days }}
+                        {% if form.available_days.errors %}
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.available_days.errors.0 }}</p>
+                        {% endif %}
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                            e.g., Monday, Tuesday, Wednesday
+                        </p>
+                    </div>
+
+                    <!-- Time Range -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-widerst mb-2">
+                            Available Time
+                        </label>
+                        <div class="flex items-center gap-3">
+                            <div class="flex-1">
+                                {{ form.available_time_start }}
+                                {% if form.available_time_start.errors %}
+                                    <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.available_time_start.errors.0 }}</p>
+                                {% endif %}
+                            </div>
+                            <span class="text-slate-500 dark:text-slate-400">to</span>
+                            <div class="flex-1">
+                                {{ form.available_time_end }}
+                                {% if form.available_time_end.errors %}
+                                    <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.available_time_end.errors.0 }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Current Profile Summary -->
+            {% if profile.specialization or profile.license_number or profile.experience_years %}
+                <div class="glass rounded-xl p-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200/50 dark:border-slate-700/50">
+                    <h4 class="font-semibold text-slate-900 dark:text-white mb-3">Current Profile Summary</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                        {% if profile.specialization %}
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-sm">medical_services</span>
+                                <span class="text-slate-700 dark:text-slate-300">{{ profile.specialization.name }}</span>
+                            </div>
+                        {% endif %}
+                        {% if profile.license_number %}
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-blue-600 dark:text-blue-400 text-sm">badge</span>
+                                <span class="text-slate-700 dark:text-slate-300">License: {{ profile.license_number }}</span>
+                            </div>
+                        {% endif %}
+                        {% if profile.experience_years %}
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-purple-600 dark:text-purple-400 text-sm">work_history</span>
+                                <span class="text-slate-700 dark:text-slate-300">{{ profile.experience_years }} years experience</span>
+                            </div>
+                        {% endif %}
+                        {% if profile.consultation_fee %}
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-green-600 dark:text-green-400 text-sm">payments</span>
+                                <span class="text-slate-700 dark:text-slate-300">${{ profile.consultation_fee }} consultation</span>
+                            </div>
+                        {% endif %}
+                        {% if profile.available_days %}
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-amber-600 dark:text-amber-400 text-sm">event_available</span>
+                                <span class="text-slate-700 dark:text-slate-300">{{ profile.available_days }}</span>
+                            </div>
+                        {% endif %}
+                        {% if profile.available_time_start and profile.available_time_end %}
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-indigo-600 dark:text-indigo-400 text-sm">schedule</span>
+                                <span class="text-slate-700 dark:text-slate-300">{{ profile.available_time_start }} - {{ profile.available_time_end }}</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Submit Button -->
+            <div class="flex items-center gap-4 pt-4">
+                <button type="submit" class="btn-hover flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-primary to-indigo-600 text-white font-semibold rounded-xl hover:from-primary/90 hover:to-indigo-600/90 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all duration-200">
+                    <span class="material-symbols-outlined">save</span>
+                    <span>Update Profile</span>
+                </button>
+                
+                <a href="{% url 'demo:user_list' %}" class="flex items-center gap-2 px-6 py-3 rounded-xl glass hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-700 dark:text-slate-300 font-medium">
+                    <span class="material-symbols-outlined">cancel</span>
+                    <span>Cancel</span>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Form validation
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const experienceYears = document.getElementById('{{ form.experience_years.id_for_label }}').value;
+        const consultationFee = document.getElementById('{{ form.consultation_fee.id_for_label }}').value;
+        
+        if (experienceYears && (experienceYears < 0 || experienceYears > 70)) {
+            e.preventDefault();
+            showError('Experience years must be between 0 and 70');
+            return;
+        }
+        
+        if (consultationFee && consultationFee < 0) {
+            e.preventDefault();
+            showError('Consultation fee cannot be negative');
+            return;
+        }
+    });
+    
+    function showError(message) {
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'message-enter glass rounded-xl p-4 shadow-lg border bg-red-500/10 border-red-200 text-red-800 dark:bg-red-500/20 dark:border-red-800 dark:text-red-200 mb-4';
+        errorDiv.innerHTML = `
+            <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-lg">error</span>
+                <p class="text-sm font-medium">${message}</p>
+            </div>
+        `;
+        
+        const form = document.querySelector('form');
+        form.parentNode.insertBefore(errorDiv, form);
+        
+        setTimeout(() => {
+            errorDiv.style.animation = 'slideUp 0.3s ease-out reverse';
+            setTimeout(() => errorDiv.remove(), 300);
+        }, 3000);
+    }
+</script>
+{% endblock %}

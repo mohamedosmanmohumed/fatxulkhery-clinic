@@ -1,0 +1,310 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice {{ invoice.invoice_number }}</title>
+    <style>
+        @page {
+            size: A5;
+            margin: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-size: 13px;
+            color: #111827;
+            margin: 0;
+            background: #ffffff;
+            font-weight: 500;
+        }
+
+        .print-button {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            border: 1px solid #111827;
+            background: #111827;
+            color: #fff;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        @media print {
+            .print-button {
+                display: none;
+            }
+        }
+
+        .invoice-container {
+            max-width: 100%;
+            margin: 0;
+            padding: 0 9mm 9mm 9mm;
+            page-break-inside: avoid;
+        }
+
+        .invoice-title {
+            text-align: center;
+            font-size: 28px;
+            letter-spacing: 4px;
+            font-weight: 800;
+            margin-bottom: 18px;
+        }
+
+        .top-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+
+        .bill-to,
+        .invoice-info {
+            width: 48%;
+            font-size: 13px;
+        }
+
+        .label {
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 1px;
+            color: #6b7280;
+            font-weight: 700;
+        }
+
+        .bill-name {
+            font-weight: 800;
+            margin-top: 4px;
+            margin-bottom: 2px;
+            font-size: 16px;
+        }
+
+        .muted {
+            color: #6b7280;
+        }
+
+        .logo-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .logo {
+            width: 180px;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .invoice-info-top {
+            text-align: right;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+        }
+
+        .table th,
+        .table td {
+            padding: 8px 9px;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 12px;
+            vertical-align: top;
+            line-height: 1.2;
+        }
+
+        .table th {
+            background: #111827;
+            color: #ffffff;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .text-left {
+            text-align: left;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .no-wrap {
+            white-space: nowrap;
+        }
+
+        .items-column {
+            text-align: left;
+            padding-left: 8px;
+        }
+
+        .calc-row td {
+            border-bottom: none;
+            padding: 6px 9px;
+            font-weight: 700;
+        }
+
+        .calc-sep td {
+            border-top: 1px solid #111827;
+            padding-top: 8px;
+        }
+
+        .grand-total td {
+            border-top: 1px solid #111827;
+            padding-top: 8px;
+            font-weight: 800;
+        }
+
+        .grand-total .value {
+            font-size: 16px;
+        }
+
+        .due-row .value {
+            font-weight: 800;
+        }
+
+        .thank-you {
+            margin-top: 18px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body class="{% if items|length > 14 %}ultra-compact{% elif items|length > 10 %}compact{% endif %}">
+    <button class="print-button" onclick="window.print()">Print</button>
+
+    <div class="invoice-container">
+        <div class="logo-row">
+            {% if clinic_logo_url %}
+            <img src="{{ clinic_logo_url }}" alt="Clinic Logo" class="logo">
+            {% else %}
+            <img src="{% static 'logo.png' %}" alt="Logo" class="logo">
+            {% endif %}
+            <div class="invoice-info-top">
+                <div class="label">Invoice#</div>
+                <div>{{ invoice.invoice_number }}</div>
+                <div class="label" style="margin-top:6px;">Date</div>
+                <div>{{ invoice.date|date:"d / m / Y" }}</div>
+                <div class="label" style="margin-top:6px;">Payment Method</div>
+                <div>{{ invoice.get_payment_method_display }}</div>
+            </div>
+        </div>
+
+        <div class="invoice-title">INVOICE</div>
+
+        <div class="top-row">
+            <div class="bill-to">
+                <div class="label">Invoice to:</div>
+                <div class="bill-name">
+                    {{ invoice.customer_name|default:"Customer" }}
+                </div>
+                <div class="muted">
+                    {{ company_address }}
+                </div>
+            </div>
+        </div>
+
+        <table class="table">
+            <thead>
+                <tr>
+                    <th style="width:8%;">No.</th>
+                    <th style="width:52%;" class="text-left">Items</th>
+                    <th style="width:10%;" class="text-center">Qty.</th>
+                    <th style="width:15%;" class="text-right">Price</th>
+                    <th style="width:15%;" class="text-right">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td class="text-center">{{ forloop.counter }}</td>
+                    <td class="items-column">{{ item.inventory_item.name }}</td>
+                    <td class="text-center">{{ item.quantity }}</td>
+                    <td class="text-right">${{ item.unit_price|floatformat:2 }}</td>
+                    <td class="text-right">${{ item.total_price|floatformat:2 }}</td>
+                </tr>
+                {% endfor %}
+                
+                {% for service in invoice.custom_services %}
+                <tr>
+                    <td class="text-center">{{ items|length|add:forloop.counter }}</td>
+                    <td class="items-column">{{ service.name }}</td>
+                    <td class="text-center">1</td>
+                    <td class="text-right">${{ service.price|floatformat:2 }}</td>
+                    <td class="text-right">${{ service.price|floatformat:2 }}</td>
+                </tr>
+                {% endfor %}
+                <tr class="calc-row calc-sep">
+                    <td colspan="4" class="label-cell">Subtotal</td>
+                    <td class="text-right value">${{ subtotal|floatformat:2 }}</td>
+                </tr>
+                <tr class="calc-row">
+                    <td colspan="4" class="label-cell">
+                        VAT ({{ invoice.vat_percentage|floatformat:2 }}%)
+                    </td>
+                    <td class="text-right value">${{ vat_amount|floatformat:2 }}</td>
+                </tr>
+                {% if discount_amount > 0 %}
+                <tr class="calc-row">
+                    <td colspan="4" class="label-cell">
+                        Discount ({{ invoice.discount_percentage|floatformat:2 }}%)
+                    </td>
+                    <td class="text-right value">-${{ discount_amount|floatformat:2 }}</td>
+                </tr>
+                {% endif %}
+                <tr class="grand-total">
+                    <td colspan="4" class="label-cell">Total</td>
+                    <td class="text-right value">${{ invoice.total_amount|floatformat:2 }}</td>
+                </tr>
+                <tr class="calc-row">
+                    <td colspan="4" class="label-cell">Amount Paid</td>
+                    <td class="text-right value">${{ invoice.amount_paid|floatformat:2 }}</td>
+                </tr>
+                <tr class="calc-row due-row">
+                    <td colspan="4" class="label-cell">Amount Due</td>
+                    <td class="text-right value">${{ invoice.remaining_amount|floatformat:2 }}</td>
+                </tr>
+                <tr class="calc-row">
+                    <td colspan="4" class="label-cell">Total SLSH</td>
+                    <td class="text-right value no-wrap">{{ total_slsh_formatted }} SLSH</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="thank-you">
+            Thank you for your business!
+        </div>
+
+        {% if admin_contacts %}
+        <div style="margin-top: 20px; font-size: 10px; border-top: 1px solid #e5e7eb; padding-top: 12px; text-align: center;">
+            <div style="font-weight: 700; margin-bottom: 6px; color: #374151; text-align: center;">Contact Information:</div>
+            <div style="text-align: center; font-weight: 600; color: #111827;">
+                {% for contact in admin_contacts %}
+                    <span>{{ contact }}</span>{% if not forloop.last %}<span> | </span>{% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</body>
+{% if request.GET.autoprint == '1' %}
+<script>
+    window.addEventListener('load', function () {
+        setTimeout(function () {
+            window.print();
+        }, 250);
+    });
+</script>
+{% endif %}
+</html>

@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+
+{% block title %}Register Patient - Reception{% endblock %}
+
+{% block page_header %}Register New Patient{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="glass rounded-2xl p-6 shadow-lg">
+        <div class="mb-6">
+            <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-2">
+                <span class="material-symbols-outlined text-2xl align-middle mr-2">person_add</span>
+                Patient Registration
+            </h2>
+            <p class="text-slate-600 dark:text-slate-400">Register a new patient and assign them a queue number</p>
+        </div>
+
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            <!-- Patient Information -->
+            <div class="space-y-4">
+                <h3 class="text-lg font-semibold text-slate-800 dark:text-slate-200 border-b border-slate-200 dark:border-slate-700 pb-2">
+                    Patient Information
+                </h3>
+                
+                <!-- Full Name -->
+                <div>
+                    <label for="{{ form.fullname.id_for_label }}" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                        Full Name <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.fullname }}
+                    {% if form.fullname.errors %}
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.fullname.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                
+                <!-- Phone Number -->
+                <div>
+                    <label for="{{ form.phone.id_for_label }}" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                        Phone Number <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.phone }}
+                    {% if form.phone.errors %}
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.phone.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                
+                <!-- Age (Optional) -->
+                <div>
+                    <label for="{{ form.age.id_for_label }}" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                        Age <span class="text-slate-500">(Optional)</span>
+                    </label>
+                    {{ form.age }}
+                    {% if form.age.errors %}
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.age.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                
+                <!-- Payment Status -->
+                <div>
+                    <label for="{{ form.paid_status.id_for_label }}" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                        Payment Status <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.paid_status }}
+                    {% if form.paid_status.errors %}
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.paid_status.errors.0 }}</p>
+                    {% endif %}
+                    <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                        <strong>Jawaab:</strong> For patients who completed treatment and are returning for follow-up (no payment required)
+                    </p>
+                </div>
+                
+                <!-- Reference Number (Optional for all patients) -->
+                <div>
+                    <label for="{{ form.reference_number.id_for_label }}" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                        Reference Number <span class="text-slate-500">(Optional)</span>
+                    </label>
+                    {{ form.reference_number }}
+                    {% if form.reference_number.errors %}
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.reference_number.errors.0 }}</p>
+                    {% endif %}
+                    <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                        Enter the patient's previous registration or reference number (optional)
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Queue Information -->
+            <div class="bg-slate-50 dark:bg-slate-800 rounded-xl p-4 border border-slate-200 dark:border-slate-700">
+                <h3 class="text-lg font-semibold text-slate-800 dark:text-slate-200 mb-3">
+                    <span class="material-symbols-outlined text-xl align-middle mr-2">format_list_numbered</span>
+                    Queue Information
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-sm text-slate-600 dark:text-slate-400">Registration Date</p>
+                        <p class="font-semibold text-slate-900 dark:text-white">{{ today|date:"F d, Y" }}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-slate-600 dark:text-slate-400">Queue Number</p>
+                        <p class="font-semibold text-slate-900 dark:text-white">Will be assigned automatically</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Submit Button -->
+            <div class="flex gap-4">
+                <button type="submit" class="btn-hover flex-1 bg-gradient-to-r from-primary to-indigo-600 text-white font-semibold py-3 px-6 rounded-xl hover:from-primary/90 hover:to-indigo-600/90 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]">
+                    <span class="flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined">person_add</span>
+                        Register Patient
+                    </span>
+                </button>
+                <a href="{% url 'demo:patient_list' %}" class="flex-1 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold py-3 px-6 rounded-xl hover:bg-slate-300 dark:hover:bg-slate-600 focus:outline-none focus:ring-2 focus:ring-slate-500/50 transition-all duration-200 text-center">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Add form validation enhancements
+document.querySelector('form').addEventListener('submit', function(e) {
+    const fullname = document.getElementById('{{ form.fullname.id_for_label }}').value.trim();
+    const phone = document.getElementById('{{ form.phone.id_for_label }}').value.trim();
+    
+    if (!fullname) {
+        e.preventDefault();
+        showError('Please enter patient full name');
+        return;
+    }
+    
+    if (!phone) {
+        e.preventDefault();
+        showError('Please enter phone number');
+        return;
+    }
+    
+    // Basic phone validation - check for at least 7 digits and valid characters
+    if (!/^[\d\s\-\(\)\+]+$/.test(phone)) {
+        e.preventDefault();
+        showError('Phone number can only contain digits, spaces, hyphens, parentheses, and plus sign');
+        return;
+    }
+    
+    // Count digits to ensure at least 7
+    const digitCount = phone.replace(/\D/g, '').length;
+    if (digitCount < 7) {
+        e.preventDefault();
+        showError('Phone number must contain at least 7 digits');
+        return;
+    }
+});
+
+function showError(message) {
+    const errorDiv = document.createElement('div');
+    errorDiv.className = 'message-enter glass rounded-xl p-4 shadow-lg border bg-red-500/10 border-red-200 text-red-800 dark:bg-red-500/20 dark:border-red-800 dark:text-red-200 mb-4';
+    errorDiv.innerHTML = `
+        <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-lg">error</span>
+            <p class="text-sm font-medium">${message}</p>
+        </div>
+    `;
+    
+    const form = document.querySelector('form');
+    form.parentNode.insertBefore(errorDiv, form);
+    
+    setTimeout(() => {
+        errorDiv.style.animation = 'slideUp 0.3s ease-out reverse';
+        setTimeout(() => errorDiv.remove(), 300);
+    }, 3000);
+}
+
+// Auto-capitalize patient name function
+function capitalizeName(name) {
+    return name.replace(/\b\w/g, function(match) {
+        return match.toUpperCase();
+    });
+}
+
+// Add auto-capitalization to fullname field
+document.addEventListener('DOMContentLoaded', function() {
+    const fullnameInput = document.querySelector('input[name="fullname"]');
+    if (fullnameInput) {
+        fullnameInput.addEventListener('input', function() {
+            // Capitalize as user types
+            const cursorPosition = this.selectionStart;
+            const originalValue = this.value;
+            const capitalizedValue = capitalizeName(originalValue);
+            
+            // Only update if different to avoid cursor jumping
+            if (originalValue !== capitalizedValue) {
+                this.value = capitalizedValue;
+                // Restore cursor position
+                this.setSelectionRange(cursorPosition, cursorPosition);
+            }
+        });
+        
+        // Also capitalize on blur (when user leaves the field)
+        fullnameInput.addEventListener('blur', function() {
+            this.value = capitalizeName(this.value);
+        });
+    }
+});
+
+// Add input animations
+document.querySelectorAll('input, select').forEach(input => {
+    input.addEventListener('focus', function() {
+        this.parentElement.classList.add('scale-[1.02]');
+    });
+    
+    input.addEventListener('blur', function() {
+        this.parentElement.classList.remove('scale-[1.02]');
+    });
+});
+</script>
+{% endblock %}

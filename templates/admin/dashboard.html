@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - Clinic Management System{% endblock %}
+
+{% block page_header %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Welcome Section -->
+    <div class="glass rounded-2xl p-6 hover-lift">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-2">
+                    Welcome back, {{ user.get_full_name|default:user.username }}!
+                </h2>
+                <p class="text-slate-600 dark:text-slate-400">
+                    Here's what's happening at your clinic today ({{ date|date:"F d, Y" }}).
+                </p>
+            </div>
+            <div class="w-16 h-16 bg-gradient-to-br from-primary to-indigo-600 rounded-2xl flex items-center justify-center">
+                <span class="material-symbols-outlined text-white text-2xl">admin_panel_settings</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Total Patients -->
+        <div class="glass rounded-2xl p-6 hover-lift">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl flex items-center justify-center">
+                    <span class="material-symbols-outlined text-white text-xl">people</span>
+                </div>
+                {% if patient_growth > 0 %}
+                    <span class="text-xs font-semibold text-white bg-gradient-to-r from-emerald-500 to-emerald-600 px-2 py-1 rounded-lg">+{{ patient_growth }}%</span>
+                {% else %}
+                    <span class="text-xs font-semibold text-slate-600 dark:text-slate-400 bg-slate-200 dark:bg-slate-700 px-2 py-1 rounded-lg">No change</span>
+                {% endif %}
+            </div>
+            <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-1">{{ total_patients }}</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Total Patients</p>
+        </div>
+
+        <!-- Today's Appointments -->
+        <div class="glass rounded-2xl p-6 hover-lift">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center">
+                    <span class="material-symbols-outlined text-white text-xl">calendar_month</span>
+                </div>
+                <span class="text-xs font-semibold text-white bg-gradient-to-r from-blue-500 to-blue-600 px-2 py-1 rounded-lg">Today</span>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-1">{{ today_patients }}</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Appointments</p>
+        </div>
+
+        <!-- Pending Prescriptions -->
+        <div class="glass rounded-2xl p-6 hover-lift">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-gradient-to-br from-amber-500 to-amber-600 rounded-xl flex items-center justify-center">
+                    <span class="material-symbols-outlined text-white text-xl">medication</span>
+                </div>
+                <span class="text-xs font-semibold text-white bg-gradient-to-r from-amber-500 to-amber-600 px-2 py-1 rounded-lg">Today</span>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-1">{{ today_prescriptions }}</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Prescriptions</p>
+        </div>
+
+        <!-- Revenue -->
+        <div class="glass rounded-2xl p-6 hover-lift">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center">
+                    <span class="material-symbols-outlined text-white text-xl">payments</span>
+                </div>
+                {% if revenue_growth > 0 %}
+                    <span class="text-xs font-semibold text-white bg-gradient-to-r from-emerald-500 to-emerald-600 px-2 py-1 rounded-lg">+{{ revenue_growth }}%</span>
+                {% else %}
+                    <span class="text-xs font-semibold text-slate-600 dark:text-slate-400 bg-slate-200 dark:bg-slate-700 px-2 py-1 rounded-lg">No change</span>
+                {% endif %}
+            </div>
+            <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-1">${{ monthly_revenue|floatformat:0 }}</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">This Month</p>
+        </div>
+    </div>
+
+    <!-- Additional Stats Row -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Inventory Status -->
+        <div class="glass rounded-2xl p-6 hover-lift">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-xl flex items-center justify-center">
+                    <span class="material-symbols-outlined text-white text-xl">inventory_2</span>
+                </div>
+                <span class="text-xs font-semibold text-white bg-gradient-to-r from-indigo-500 to-indigo-600 px-2 py-1 rounded-lg">Total</span>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-1">{{ total_inventory_items }}</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Inventory Items</p>
+            {% if low_stock_items > 0 %}
+                <div class="mt-2 text-xs text-amber-600 dark:text-amber-400">
+                    {{ low_stock_items }} low stock
+                </div>
+            {% endif %}
+            {% if expired_items > 0 %}
+                <div class="mt-2 text-xs text-red-600 dark:text-red-400">
+                    {{ expired_items }} expired
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Today's Revenue -->
+        <div class="glass rounded-2xl p-6 hover-lift">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-gradient-to-br from-green-500 to-green-600 rounded-xl flex items-center justify-center">
+                    <span class="material-symbols-outlined text-white text-xl">trending_up</span>
+                </div>
+                <span class="text-xs font-semibold text-white bg-gradient-to-r from-green-500 to-green-600 px-2 py-1 rounded-lg">Today</span>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-1">${{ today_revenue|floatformat:0 }}</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Today's Revenue</p>
+        </div>
+
+        <!-- System Health -->
+        <div class="glass rounded-2xl p-6 hover-lift">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-gradient-to-br from-teal-500 to-teal-600 rounded-xl flex items-center justify-center">
+                    <span class="material-symbols-outlined text-white text-xl">health_and_safety</span>
+                </div>
+                <span class="text-xs font-semibold text-white bg-gradient-to-r from-teal-500 to-teal-600 px-2 py-1 rounded-lg">Active</span>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-1">Good</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">System Health</p>
+        </div>
+    </div>
+
+    <!-- Recent Activity & Quick Actions -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Recent Patients -->
+        <div class="lg:col-span-2 glass rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Today's Patients</h3>
+                <a href="{% url 'demo:admin_patient_list' %}" class="text-sm text-primary hover:text-primary/80 transition-colors">View All</a>
+            </div>
+            {% if recent_patients %}
+                <div class="space-y-4">
+                    {% for patient in recent_patients %}
+                        <div class="flex items-center gap-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+                            <div class="w-10 h-10 {% if patient.paid_status == 'paid' %}bg-emerald-100 dark:bg-emerald-900/30{% else %}bg-amber-100 dark:bg-amber-900/30{% endif %} rounded-full flex items-center justify-center">
+                                <span class="material-symbols-outlined {% if patient.paid_status == 'paid' %}text-emerald-600 dark:text-emerald-400{% else %}text-amber-600 dark:text-amber-400{% endif %} text-sm">person</span>
+                            </div>
+                            <div class="flex-1">
+                                <p class="font-medium text-slate-900 dark:text-white">{{ patient.fullname }}</p>
+                                <p class="text-sm text-slate-600 dark:text-slate-400">
+                                    Queue #{{ patient.queue_number }} 
+                                    {% if patient.assigned_doctor %}
+                                        · Dr. {{ patient.assigned_doctor.get_full_name|default:patient.assigned_doctor.username }}
+                                    {% endif %}
+                                </p>
+                            </div>
+                            <div class="text-right">
+                                <span class="px-2 py-1 text-xs font-semibold 
+                                    {% if patient.entered_status == 'entered' %}
+                                        text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-900/30
+                                    {% else %}
+                                        text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30
+                                    {% endif %}
+                                    rounded-lg">
+                                    {{ patient.get_entered_status_display }}
+                                </span>
+                                <div class="mt-1">
+                                    <span class="px-2 py-1 text-xs font-semibold 
+                                        {% if patient.paid_status == 'paid' %}
+                                            text-emerald-600 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-900/30
+                                        {% else %}
+                                            text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30
+                                        {% endif %}
+                                        rounded-lg">
+                                        {{ patient.get_paid_status_display }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-8">
+                    <span class="material-symbols-outlined text-4xl text-slate-300 dark:text-slate-600 mb-2">person_off</span>
+                    <p class="text-slate-600 dark:text-slate-400">No patients registered today</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="glass rounded-2xl p-6">
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-6">Quick Actions</h3>
+            <div class="space-y-3">
+                <a href="{% url 'demo:admin_patient_register' %}" class="w-full flex items-center gap-3 p-3 rounded-xl bg-primary text-white hover:bg-primary/90 transition-colors">
+                    <span class="material-symbols-outlined">person_add</span>
+                    <span class="font-medium">Register Patient</span>
+                </a>
+                <a href="{% url 'demo:inventory_list' %}" class="w-full flex items-center gap-3 p-3 rounded-xl glass hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-700 dark:text-slate-300">
+                    <span class="material-symbols-outlined">inventory_2</span>
+                    <span class="font-medium">Manage Inventory</span>
+                </a>
+                <a href="{% url 'demo:payment_create' %}" class="w-full flex items-center gap-3 p-3 rounded-xl bg-green-50 dark:bg-green-900/20 hover:bg-green-100 dark:hover:bg-green-900/30 transition-colors text-green-700 dark:text-green-300">
+                    <span class="material-symbols-outlined">payments</span>
+                    <span class="font-medium">Process Payment</span>
+                </a>
+                {% if expired_items or expiring_items %}
+                <a href="{% url 'demo:inventory_expiry_report' %}" class="w-full flex items-center gap-3 p-3 rounded-xl bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors text-red-700 dark:text-red-300">
+                    <span class="material-symbols-outlined">warning</span>
+                    <span class="font-medium">Expiry Report</span>
+                    <span class="px-2 py-1 text-xs font-semibold text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30 rounded-lg">
+                        {{ expired_items.count|add:expiring_items.count }}
+                    </span>
+                </a>
+                {% endif %}
+                <a href="{% url 'demo:admin_patient_list' %}" class="w-full flex items-center gap-3 p-3 rounded-xl glass hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-700 dark:text-slate-300">
+                    <span class="material-symbols-outlined">people</span>
+                    <span class="font-medium">View Patients</span>
+                </a>
+                <a href="{% url 'demo:user_list' %}" class="w-full flex items-center gap-3 p-3 rounded-xl glass hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-700 dark:text-slate-300">
+                    <span class="material-symbols-outlined">manage_accounts</span>
+                    <span class="font-medium">Manage Users</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

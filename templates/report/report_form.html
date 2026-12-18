@@ -1,0 +1,401 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_header %}{{ title }}{% endblock %}
+{% block content %}
+<div class="space-y-6">
+  <div class="glass rounded-2xl p-6">
+    <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-6">{{ title }}</h2>
+    
+    <form method="post" novalidate target="_blank" id="reportSaveForm">
+      {% csrf_token %}
+
+      <!-- Patient Information Section -->
+      <div class="glass rounded-xl p-6 mb-6">
+        <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary">person</span>
+          Patient Information
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Patient Name</label>
+            {{ form.patient_name }}
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Registration Number</label>
+            {{ form.reg_no }}
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Phone</label>
+            {{ form.phone }}
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Gender</label>
+            {{ form.gender }}
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Referring Doctor</label>
+            {{ form.ref_doctor }}
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Clinic Name</label>
+            {{ form.clinic_name }}
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Location</label>
+            {{ form.location }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Measurements Section -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Dimensions (mm) -->
+        <div class="glass rounded-xl p-6">
+          <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+            <span class="material-symbols-outlined text-blue-500">straighten</span>
+            Dimensions (mm)
+          </h3>
+          <div class="space-y-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">IVSDD</label>
+              <div class="flex gap-2">
+                {{ form.ivsdd }}
+                <span class="inline-flex items-center px-3 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-sm rounded-lg">mm</span>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">IVSSD</label>
+              <div class="flex gap-2">
+                {{ form.ivssd }}
+                <span class="inline-flex items-center px-3 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-sm rounded-lg">mm</span>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">LVDD</label>
+              <div class="flex gap-2">
+                {{ form.lvdd }}
+                <span class="inline-flex items-center px-3 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-sm rounded-lg">mm</span>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">LVSD</label>
+              <div class="flex gap-2">
+                {{ form.lvsd }}
+                <span class="inline-flex items-center px-3 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-sm rounded-lg">mm</span>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">LVPWDD</label>
+              <div class="flex gap-2">
+                {{ form.lvpwdd }}
+                <span class="inline-flex items-center px-3 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-sm rounded-lg">mm</span>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">LPWSD</label>
+              <div class="flex gap-2">
+                {{ form.lpwsd }}
+                <span class="inline-flex items-center px-3 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-sm rounded-lg">mm</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Functional / Chambers -->
+        <div class="glass rounded-xl p-6">
+          <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+            <span class="material-symbols-outlined text-green-500">monitor_heart</span>
+            Functional / Chambers
+          </h3>
+          <div class="space-y-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">EF%</label>
+              <div class="flex gap-2">
+                {{ form.ef_percent }}
+                <span class="inline-flex items-center px-3 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-sm rounded-lg">%</span>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">AOD</label>
+              <div class="flex gap-2">
+                {{ form.aod }}
+                <span class="inline-flex items-center px-3 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-sm rounded-lg">mm</span>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">LAD</label>
+              <div class="flex gap-2">
+                {{ form.lad }}
+                <span class="inline-flex items-center px-3 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-sm rounded-lg">mm</span>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">RAD</label>
+              <div class="flex gap-2">
+                {{ form.rad }}
+                <span class="inline-flex items-center px-3 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-sm rounded-lg">mm</span>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">RVD</label>
+              <div class="flex gap-2">
+                {{ form.rvd }}
+                <span class="inline-flex items-center px-3 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-sm rounded-lg">mm</span>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">TAPSE</label>
+              <div class="flex gap-2">
+                {{ form.tapse }}
+                <span class="inline-flex items-center px-3 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-sm rounded-lg">mm</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comment Section -->
+      <div class="glass rounded-xl p-6">
+        <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+          <span class="material-symbols-outlined text-purple-500">description</span>
+          Comment
+        </h3>
+        <div class="mb-4">
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-sm text-slate-500 dark:text-slate-400">Click "Interpret now" to generate interpretation</span>
+            <button type="button" id="interpretNowBtn" class="btn-hover px-4 py-2 rounded-lg text-sm font-medium">Interpret now</button>
+          </div>
+          {{ form.comment }}
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Click "Interpret now" to generate interpretation</div>
+        </div>
+      </div>
+
+      <!-- Conclusion Section -->
+      <div class="glass rounded-xl p-6">
+        <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+          <span class="material-symbols-outlined text-orange-500">summarize</span>
+          Conclusion
+        </h3>
+        <div class="mb-4">
+          {{ form.conclusion }}
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Auto-fills when all measurements are entered; you can edit or erase.</div>
+        </div>
+
+        <div class="border-t border-slate-200 dark:border-slate-700 pt-4">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Highlight color</label>
+              {{ form.conclusion_hl_color }}
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Pick any color for highlighted text.</div>
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Highlight lines</label>
+              <div id="conclusionLinesChooser" class="flex flex-wrap gap-2"></div>
+              {{ form.conclusion_hl_lines }}
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Click the line buttons to highlight whole lines. You can also use inline highlight by typing &lt;hl&gt;...&lt;/hl&gt; in the text.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex gap-3">
+        <button class="btn-hover px-6 py-3 rounded-lg text-sm font-medium" type="submit">Save</button>
+        <a href="{% url 'demo:report_list' %}" class="glass px-6 py-3 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script nonce="{{ request.csp_nonce }}">
+// Add CSP nonce to allow inline scripts
+(function() {
+  // Auto-capitalize patient name function
+  function capitalizeName(name) {
+    return name.replace(/\b\w/g, function(match) {
+      return match.toUpperCase();
+    });
+  }
+
+  // Add auto-capitalization to patient_name field
+  document.addEventListener('DOMContentLoaded', function() {
+    const patientNameInput = document.querySelector('input[name="patient_name"]');
+    if (patientNameInput) {
+      patientNameInput.addEventListener('input', function() {
+        // Capitalize as user types
+        const cursorPosition = this.selectionStart;
+        const originalValue = this.value;
+        const capitalizedValue = capitalizeName(originalValue);
+        
+        // Only update if different to avoid cursor jumping
+        if (originalValue !== capitalizedValue) {
+          this.value = capitalizedValue;
+          // Restore cursor position
+          this.setSelectionRange(cursorPosition, cursorPosition);
+        }
+      });
+      
+      // Also capitalize on blur (when user leaves the field)
+      patientNameInput.addEventListener('blur', function() {
+        this.value = capitalizeName(this.value);
+      });
+    }
+  });
+
+  const ids = [
+    'id_ivsdd','id_ivssd','id_lvdd','id_lvsd','id_lvpwdd','id_lpwsd',
+    'id_ef_percent','id_aod','id_lad','id_rad','id_rvd','id_tapse','id_gender'
+  ];
+  const commentEl = document.getElementById('id_comment');
+  const conclusionEl = document.getElementById('id_conclusion');
+  const hlLinesEl = document.getElementById('id_conclusion_hl_lines');
+  const chooser = document.getElementById('conclusionLinesChooser');
+  const csrfInput = document.querySelector('input[name="csrfmiddlewaretoken"]');
+  const reportForm = document.getElementById('reportSaveForm');
+
+  function getCsrfToken() {
+    if (csrfInput && csrfInput.value) return csrfInput.value;
+    // fallback to cookie
+    const match = document.cookie.match(/csrftoken=([^;]+)/);
+    return match ? match[1] : '';
+  }
+
+  function allFilled() {
+    return ids.every(id => {
+      const el = document.getElementById(id);
+      return el && String(el.value).trim() !== '';
+    });
+  }
+
+  // Build a simple UI for selecting which conclusion lines to highlight
+  function parseSelectedLines() {
+    const val = (hlLinesEl && hlLinesEl.value) ? hlLinesEl.value : '';
+    return new Set(val.split(',').map(s => parseInt(s.trim(), 10)).filter(n => !isNaN(n)));
+  }
+
+  function updateSelectedLines(set) {
+    if (hlLinesEl) {
+      const arr = Array.from(set.values()).sort((a,b) => a-b);
+      hlLinesEl.value = arr.join(',');
+    }
+  }
+
+  function rebuildLineButtons() {
+    if (!chooser || !conclusionEl) return;
+    chooser.innerHTML = '';
+    const lines = conclusionEl.value.split('\n');
+    const selected = parseSelectedLines();
+    lines.forEach((line, idx) => {
+      const lineNo = idx + 1;
+      if (line.trim() === '') return; // skip empty lines
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-hover px-3 py-1 rounded text-xs font-medium ' + (selected.has(lineNo) ? 'bg-yellow-500 text-white' : 'bg-slate-200 text-slate-700 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600');
+      btn.textContent = 'Line ' + lineNo;
+      btn.title = line.length > 60 ? line.slice(0,60) + '...' : line;
+      btn.addEventListener('click', () => {
+        const sel = parseSelectedLines();
+        if (sel.has(lineNo)) sel.delete(lineNo); else sel.add(lineNo);
+        updateSelectedLines(sel);
+        rebuildLineButtons();
+      });
+      chooser.appendChild(btn);
+    });
+  }
+
+  if (conclusionEl) {
+    conclusionEl.addEventListener('input', () => {
+      // Rebuild when text changes so line numbers stay accurate
+      rebuildLineButtons();
+    });
+  }
+
+  // Initialize on load
+  document.addEventListener('DOMContentLoaded', function() {
+    rebuildLineButtons();
+  });
+
+  let userTouchedComment = false;
+  let userTouchedConclusion = false;
+  if (commentEl) commentEl.addEventListener('input', () => { userTouchedComment = true; });
+  if (conclusionEl) conclusionEl.addEventListener('input', () => { userTouchedConclusion = true; });
+  if (hlLinesEl) hlLinesEl.addEventListener('input', () => { userTouchedConclusion = true; });
+
+  function generateInterpretation() {
+    if (!allFilled()) {
+      alert('Please complete all measurement fields first.');
+      return Promise.reject('Incomplete form');
+    }
+    
+    // Create form data from all input fields
+    const formData = new FormData();
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) formData.append(id.replace('id_', ''), el.value);
+    });
+    formData.append('__preview__', '1');
+    
+    // Create and send the request
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', window.location.href, true);
+      xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+      xhr.setRequestHeader('X-CSRFToken', getCsrfToken());
+      
+      xhr.onload = function() {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          try {
+            resolve(JSON.parse(xhr.responseText));
+          } catch (e) {
+            console.error('Error parsing response:', e);
+            reject('Invalid server response');
+          }
+        } else {
+          reject('Server returned ' + xhr.status);
+        }
+      };
+      
+      xhr.onerror = function() {
+        reject('Network error');
+      };
+      
+      xhr.send(new URLSearchParams(formData));
+    });
+  }
+
+  const interpretBtn = document.getElementById('interpretNowBtn');
+  if (interpretBtn) {
+    interpretBtn.addEventListener('click', () => {
+      const originalText = interpretBtn.textContent;
+      interpretBtn.disabled = true;
+      interpretBtn.innerHTML = '<span class="inline-flex items-center gap-2"><span class="animate-spin inline-block w-4 h-4 border-2 border-primary border-t-transparent border-r-transparent rounded-full animate-spin"></span>Interpreting...</span>';
+      
+      generateInterpretation()
+        .then(resp => {
+          if (commentEl && resp.comment) commentEl.value = resp.comment;
+          if (conclusionEl && resp.conclusion) conclusionEl.value = resp.conclusion;
+          // Rebuild line buttons after updating conclusion
+          rebuildLineButtons();
+        })
+        .catch(() => {
+          alert('Failed to generate interpretation. Please check all fields and try again.');
+        })
+        .finally(() => {
+          interpretBtn.disabled = false;
+          interpretBtn.textContent = originalText;
+        });
+    });
+  }
+
+  // Keep current tab in app while form submits to a new tab.
+  if (reportForm) {
+    reportForm.addEventListener('submit', function() {
+      setTimeout(function() {
+        window.location.href = "{% url 'demo:report_list' %}";
+      }, 300);
+    });
+  }
+
+})();
+</script>
+{% endblock %}
